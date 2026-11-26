@@ -279,9 +279,9 @@
 
 
     <nav class="bottom-nav" aria-label="主导航">
-        <button class="bottom-nav-btn" data-nav="calendar" type="button" aria-label="日历" aria-current="page"><i class="ph-fill ph-calendar-blank icon" aria-hidden="true"></i></button>
-        <button class="bottom-nav-btn" data-nav="stats" type="button" aria-label="统计"><i class="ph ph-chart-bar icon" aria-hidden="true"></i></button>
-        <button class="bottom-nav-btn" data-nav="tools" type="button" aria-label="工具"><i class="ph ph-toolbox icon" aria-hidden="true"></i></button>
+        <button class="bottom-nav-btn" data-nav="calendar" type="button" aria-label="日历" aria-current="page"><i class="ph-fill ph-calendar-blank icon" aria-hidden="true"></i><span class="bottom-nav-label">日历</span></button>
+        <button class="bottom-nav-btn" data-nav="stats" type="button" aria-label="统计"><i class="ph ph-chart-bar icon" aria-hidden="true"></i><span class="bottom-nav-label">统计</span></button>
+        <button class="bottom-nav-btn" data-nav="tools" type="button" aria-label="工具"><i class="ph ph-toolbox icon" aria-hidden="true"></i><span class="bottom-nav-label">工具</span></button>
     </nav>
 
     <div class="onboarding-backdrop" id="onboardingBackdrop" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
@@ -1090,7 +1090,7 @@
     <script src="assets/js/app/bootstrap.js"></script>
     <script>
         // PWA：注册 Service Worker，并申请持久化存储，降低 localStorage 被系统清理的风险。
-        if ("serviceWorker" in navigator) {
+        if (!window.Capacitor?.isNativePlatform?.() && "serviceWorker" in navigator) {
             window.addEventListener("load", () => {
                 navigator.serviceWorker.register("sw.js").catch(error => {
                     console.warn("Service Worker 注册失败，应用仍可在线使用", error);

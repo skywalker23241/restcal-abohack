@@ -29,7 +29,10 @@
         "test": "node scripts/test-ics.js && node scripts/test-payroll.js && node scripts/test-google-sync.js && node scripts/test-webdav-policy.js",
         "verify": "npm run verify:structure && npm run verify:calendar-data && npm run verify:server && npm test && npm run verify:cache-version",
         "build:android": "node scripts/build-android-web.cjs && cap sync android && cd android && gradlew.bat assembleDebug",
-        "dist": "electron-builder --win"
+        "dist": "electron-builder --win",
+        "prepare:ios": "node scripts/build-mobile-web.cjs ios && cap sync ios",
+        "open:ios": "cap open ios",
+        "verify:ios": "electron scripts/verify-ios.cjs"
     },
     "devDependencies": {
         "@capacitor/cli": "^6.2.1",
@@ -83,6 +86,7 @@
         "@capacitor/android": "^6.2.1",
         "@capacitor/app": "^6.0.3",
         "@capacitor/core": "^6.2.1",
+        "@capacitor/ios": "^6.2.4",
         "@phosphor-icons/web": "^2.1.2"
     }
 }

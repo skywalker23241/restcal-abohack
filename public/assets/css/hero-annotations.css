@@ -106,7 +106,9 @@ html[lang="en"] .hero-pin::after { font-size:14px; line-height:1.5; }
 .home-download-heading>a { flex:none; font-size:13px; text-decoration:none; border:1px solid var(--line); border-radius:24px; padding:8px 13px; }
 .home-download-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:30px; }
 .home-download-card { padding:24px 20px; border:1px solid var(--line); border-radius:12px; background:var(--card); text-decoration:none; }
-.home-download-card:hover { border-color:var(--seal); }
+.home-download-card[href]:hover { border-color:var(--seal); }
+.home-download-card.is-unavailable { background:color-mix(in srgb,var(--card) 65%,var(--paper)); }
+.home-download-card.is-unavailable>i, .home-download-card.is-unavailable .home-download-action { color:var(--muted); }
 .home-download-card>i { color:var(--seal); font-size:29px; }
 .home-download-card h3 { font-size:17px; margin-top:20px; }
 .home-download-card p { color:var(--muted); font-size:13px; margin-top:7px; min-height:42px; }

@@ -54,7 +54,7 @@
         "name": "RestCal",
         "alternateName": "休历",
         "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web, Windows",
+        "operatingSystem": "Web",
         "description": "A calendar for tracking leave, overtime and attendance, planning around statutory holidays, exporting ICS calendars, and estimating salary deductions. Runs in the browser, works offline as a PWA.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "license": "https://opensource.org/licenses/MIT",
@@ -1567,17 +1567,21 @@
                     <article><span class="settings-summary-icon"><i class="ph ph-file-csv" aria-hidden="true"></i></span><div class="settings-summary-copy"><h3 data-i18n="extras.exports">CSV & ICS</h3><p data-i18n="extras.exportsText">Move records with CSV or add plans to other calendar apps with ICS.</p></div></article>
                     <article><span class="settings-summary-icon"><i class="ph ph-cloud-arrow-up" aria-hidden="true"></i></span><div class="settings-summary-copy"><h3 data-i18n="extras.webdav">WebDAV backup</h3><p data-i18n="extras.webdavText">Back up and restore records through a WebDAV service you choose.</p></div></article>
                     <article><span class="settings-summary-icon"><i class="ph ph-device-mobile" aria-hidden="true"></i></span><div class="settings-summary-copy"><h3 data-i18n="extras.pwa">Installable PWA</h3><p data-i18n="extras.pwaText">Install the web app on desktop or mobile and keep using it offline.</p></div></article>
-                    <article><span class="settings-summary-icon"><i class="ph ph-windows-logo" aria-hidden="true"></i></span><div class="settings-summary-copy"><h3 data-i18n="extras.windows">Windows app</h3><p data-i18n="extras.windowsText">Choose an installer, portable app or ZIP package for Windows.</p></div></article>
+                    <article><span class="settings-summary-icon"><i class="ph ph-windows-logo" aria-hidden="true"></i></span><div class="settings-summary-copy"><h3 data-i18n="extras.windows">Native apps</h3><p data-i18n="extras.windowsText">Windows and Android downloads are currently unavailable. iOS is in development.</p></div></article>
                 </div>
             </div>
         </section>
 
         <!-- ============================================================ Downloads -->
         <section class="home-download wrap" id="download">
-            <div class="home-download-heading"><div><h2><span data-i18n="dl.title">RestCal, on your device.</span></h2><p><span data-i18n="dl.intro">Free for Windows and Android. Or start in your browser.</span></p></div><a href="https://github.com/skywalker23241/restcal-abohack/releases/tag/v2.3.0">v2.3.0 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
-            <div class="home-download-grid"><a class="home-download-card" href="https://github.com/skywalker23241/restcal-abohack/releases/download/v2.3.0/RestCal-2.3.0-setup.exe"><i class="ph ph-windows-logo" aria-hidden="true"></i><h3><span data-i18n="dl.name0">Windows installer</span></h3><p><span data-i18n="dl.desc0">Install with desktop shortcuts</span></p><span class="home-download-action"><span data-i18n="dl.action0">Download EXE</span><i class="ph ph-download-simple" aria-hidden="true"></i></span></a><a class="home-download-card" href="https://github.com/skywalker23241/restcal-abohack/releases/download/v2.3.0/RestCal-2.3.0-portable.exe"><i class="ph ph-lightning" aria-hidden="true"></i><h3><span data-i18n="dl.name1">Windows portable</span></h3><p><span data-i18n="dl.desc1">Download and run directly</span></p><span class="home-download-action"><span data-i18n="dl.action1">Download EXE</span><i class="ph ph-download-simple" aria-hidden="true"></i></span></a><a class="home-download-card" href="https://github.com/skywalker23241/restcal-abohack/releases/download/v2.3.0/RestCal-2.3.0-win.zip"><i class="ph ph-file-zip" aria-hidden="true"></i><h3><span data-i18n="dl.name2">Windows ZIP</span></h3><p><span data-i18n="dl.desc2">Extract to a folder of your choice</span></p><span class="home-download-action"><span data-i18n="dl.action2">Download ZIP</span><i class="ph ph-download-simple" aria-hidden="true"></i></span></a><a class="home-download-card" href="https://github.com/skywalker23241/restcal-abohack/releases/download/v2.3.0/RestCal-2.3.0-android.apk"><i class="ph ph-android-logo" aria-hidden="true"></i><h3><span data-i18n="dl.name3">Android APK</span></h3><p><span data-i18n="dl.desc3">Install on your Android phone</span></p><span class="home-download-action"><span data-i18n="dl.action3">Download APK</span><i class="ph ph-download-simple" aria-hidden="true"></i></span></a></div>
-            <div class="home-download-bottom"><a href="app.html"><span data-i18n="dl.web">Use the web app</span></a><a href="https://github.com/skywalker23241/restcal-abohack/releases/tag/v2.3.0"><span data-i18n="dl.notes">Release notes & checksums</span></a></div>
-            <p class="home-download-detail"><span data-i18n="dl.signing">Windows builds are unsigned. Android APK uses a debug signature.</span></p>
+            <div class="home-download-heading"><div><h2><span data-i18n="dl.title">RestCal, on your device.</span></h2><p><span data-i18n="dl.intro">Use the web app today. Native apps are not available yet.</span></p></div></div>
+            <div class="home-download-grid">
+                <a class="home-download-card" href="app.html"><i class="ph ph-globe" aria-hidden="true"></i><h3><span data-i18n="dl.webName">Web app</span></h3><p><span data-i18n="dl.webDesc">Open in your browser. No installation needed.</span></p><span class="home-download-action"><span data-i18n="dl.web">Use the web app</span><i class="ph ph-arrow-up-right" aria-hidden="true"></i></span></a>
+                <article class="home-download-card is-unavailable" aria-disabled="true"><i class="ph ph-windows-logo" aria-hidden="true"></i><h3>Windows</h3><p><span data-i18n="dl.windowsDesc">Desktop downloads are currently unavailable.</span></p><span class="home-download-action"><span data-i18n="dl.unavailable">Not available yet</span><i class="ph ph-lock-simple" aria-hidden="true"></i></span></article>
+                <article class="home-download-card is-unavailable" aria-disabled="true"><i class="ph ph-android-logo" aria-hidden="true"></i><h3>Android</h3><p><span data-i18n="dl.androidDesc">Android downloads are currently unavailable.</span></p><span class="home-download-action"><span data-i18n="dl.unavailable">Not available yet</span><i class="ph ph-lock-simple" aria-hidden="true"></i></span></article>
+                <article class="home-download-card is-unavailable" aria-disabled="true"><i class="ph ph-device-mobile" aria-hidden="true"></i><h3>iOS / iPadOS</h3><p><span data-i18n="dl.iosDesc">An app for iPhone and iPad is in development.</span></p><span class="home-download-action"><span data-i18n="dl.comingSoon">Coming soon</span><i class="ph ph-clock" aria-hidden="true"></i></span></article>
+            </div>
+            <p class="home-download-detail"><span data-i18n="dl.signing">Only the web app is currently available. Native downloads will open after testing.</span></p>
         </section>
 
         <!-- ============================================================ Data control -->
@@ -1604,7 +1608,7 @@
                         <div class="oss-text">
                             <span class="eyebrow" data-i18n="oss.label">Open source</span>
                             <h2 data-i18n="oss.title">Free, open source, and yours to run.</h2>
-                            <p data-i18n="oss.intro">Use RestCal online, install it as a PWA or Windows app, or get the source from GitHub and host it yourself.</p>
+                            <p data-i18n="oss.intro">Use RestCal online, install it as a PWA, or get the source from GitHub and host it yourself.</p>
                             <div class="oss-chips" aria-label="Project highlights">
                                 <span data-i18n="oss.chipLicense">MIT License</span>
                                 <span data-i18n="oss.chipBuild">Local-first</span>
@@ -1770,8 +1774,15 @@
 "hero.calloutsalary": "Calculate pay and export payslips",
 "hero.callouthabit": "Keep up with daily habits",
 "hero.calloutconnect": "Calendar export and email",
+"dl.webName": "Web app",
+"dl.webDesc": "Open in your browser. No installation needed.",
+"dl.windowsDesc": "Desktop downloads are currently unavailable.",
+"dl.androidDesc": "Android downloads are currently unavailable.",
+"dl.unavailable": "Not available yet",
+"dl.iosDesc": "An app for iPhone and iPad is in development.",
+"dl.comingSoon": "Coming soon",
 "dl.title": "RestCal, on your device.",
-"dl.intro": "Free for Windows and Android. Or start in your browser.",
+"dl.intro": "Use the web app today. Native apps are not available yet.",
 "dl.name0": "Windows installer",
 "dl.desc0": "Install with desktop shortcuts",
 "dl.action0": "Download EXE",
@@ -1786,7 +1797,7 @@
 "dl.action3": "Download APK",
 "dl.web": "Use the web app",
 "dl.notes": "Release notes & checksums",
-"dl.signing": "Windows builds are unsigned. Android APK uses a debug signature.",
+"dl.signing": "Only the web app is currently available. Native downloads will open after testing.",
 "dl.nav": "Download",
                 "meta.title": "RestCal — Leave, attendance & holiday planning in one clean calendar",
                 "meta.description": "RestCal is a free, open-source calendar for tracking leave and attendance, planning around statutory holidays and makeup workdays, and estimating salary deductions. No account required; data is stored locally by default with optional WebDAV sync.",
@@ -1826,7 +1837,7 @@
                 "features.noteTitle": "Leave note templates",
                 "features.noteText": "Pick dates and a reason, preview the result, and download a clean leave-note image ready to send.",
                 "features.localTitle": "Yours, locally",
-                "features.localText": "Everything runs locally by default, works offline as a PWA or Windows app, and only uses WebDAV when you choose to configure it.",
+                "features.localText": "Everything runs locally by default, works offline as a PWA, and only uses WebDAV when you choose to configure it.",
                 "preview.label": "Preview",
                 "preview.title": "One calendar, three focused workspaces",
                 "preview.intro": "Seven crisp, browser-rendered previews show the daily page, month calendar, statistics, tools, settings, backup and the quick record editor.",
@@ -1915,7 +1926,7 @@
                 "audience.simpleText": "You want to track attendance and private pay or leave data without signing up for a complicated HR system.",
                 "oss.label": "Open source",
                 "oss.title": "Free, open source, and yours to run.",
-                "oss.intro": "Use RestCal online, install it as a PWA or Windows app, or get the source from GitHub and host it yourself.",
+                "oss.intro": "Use RestCal online, install it as a PWA, or get the source from GitHub and host it yourself.",
                 "oss.chipLicense": "MIT License", "oss.chipBuild": "Local-first", "oss.chipPwa": "Self-hostable", "oss.chipWindows": "Windows app", "oss.chipIcs": "ICS export", "oss.chipData": "Chinese holiday data",
                 "oss.star": "View on GitHub",
                 "oss.note": "Issues and pull requests are welcome.",
@@ -1952,8 +1963,8 @@
                 "extras.webdavText": "Back up and restore records through a WebDAV service you choose.",
                 "extras.pwa": "Installable PWA",
                 "extras.pwaText": "Install the web app on desktop or mobile and keep using it offline.",
-                "extras.windows": "Windows app",
-                "extras.windowsText": "Choose an installer, portable app or ZIP package for Windows.",
+                "extras.windows": "Native apps",
+                "extras.windowsText": "Windows and Android downloads are currently unavailable. iOS is in development.",
                 "privacy.label": "Privacy & data control",
                 "privacy.title": "Local by default. Connections are your choice.",
                 "privacy.text": "Your records are stored on your device by default. Only when you enable sync or backup is relevant data sent to Google Calendar, WebDAV or another service you select.",
@@ -2024,8 +2035,15 @@
 "hero.calloutsalary": "核算工资，导出工资条",
 "hero.callouthabit": "日常习惯，轻松打卡",
 "hero.calloutconnect": "日历导出与邮箱联动",
+"dl.webName": "网页版",
+"dl.webDesc": "浏览器打开即用，无需安装。",
+"dl.windowsDesc": "桌面客户端下载暂未开放。",
+"dl.androidDesc": "Android 客户端下载暂未开放。",
+"dl.unavailable": "暂未开放",
+"dl.iosDesc": "适用于 iPhone 和 iPad，正在开发中。",
+"dl.comingSoon": "即将推出",
 "dl.title": "选择你的休历版本。",
-"dl.intro": "Windows 和 Android 免费使用，也可以直接打开网页版。",
+"dl.intro": "当前可使用网页版，其他客户端暂未开放。",
 "dl.name0": "Windows 安装版",
 "dl.desc0": "安装使用，创建桌面快捷方式",
 "dl.action0": "下载 EXE",
@@ -2040,7 +2058,7 @@
 "dl.action3": "下载 APK",
 "dl.web": "直接使用网页版",
 "dl.notes": "更新说明与文件校验",
-"dl.signing": "Windows 版本暂未代码签名，Android APK 使用调试签名。",
+"dl.signing": "目前仅开放网页版，客户端完成测试后再开放下载。",
 "dl.nav": "下载",
                 "meta.title": "休历 RestCal — 请假、出勤、节假日与工资核算日历",
                 "meta.description": "休历是一款免费开源的请假与出勤日历，可结合中国法定节假日和调休安排，自动估算扣薪与到手工资。无需注册，默认本地存储，也可按需启用 WebDAV 同步。",
@@ -2080,7 +2098,7 @@
                 "features.noteTitle": "请假条模板",
                 "features.noteText": "填写日期和理由后即可预览，并下载排版清晰、可直接发送的请假条图片。",
                 "features.localTitle": "数据留在本地",
-                "features.localText": "默认完全在本地运行，支持 PWA 离线和 Windows 版本；只有主动配置时才会使用 WebDAV。",
+                "features.localText": "默认完全在本地运行，支持 PWA 离线；只有主动配置时才会使用 WebDAV。",
                 "preview.label": "产品预览",
                 "preview.title": "一张日历，三个专注的工作区",
                 "preview.intro": "七个由浏览器直接绘制的清晰预览：日页、月历、统计、工具、设置、云备份与快速记录。",
@@ -2170,7 +2188,7 @@
                 "audience.simpleText": "不想注册复杂的 OA 或考勤软件，也希望工资、请假等私人数据默认留在本地。",
                 "oss.label": "免费开源",
                 "oss.title": "免费、开源，也可以自己掌控",
-                "oss.intro": "休历是一个轻量的开源项目。你可以直接在线使用、安装为 PWA 或 Windows 应用，也可以从 GitHub 获取源码自行部署。",
+                "oss.intro": "休历是一个轻量的开源项目。你可以直接在线使用、安装为 PWA，也可以从 GitHub 获取源码自行部署。",
                 "oss.chipLicense": "MIT License", "oss.chipBuild": "Local-first", "oss.chipPwa": "可自行部署", "oss.chipWindows": "Windows 应用", "oss.chipIcs": "ICS 导出", "oss.chipData": "中国节假日数据",
                 "oss.star": "在 GitHub 查看",
                 "oss.note": "欢迎提交 Issue 和 PR。",
@@ -2207,8 +2225,8 @@
                 "extras.webdavText": "通过你选择的 WebDAV 服务备份和恢复记录。",
                 "extras.pwa": "PWA 应用",
                 "extras.pwaText": "安装到电脑或手机，没有网络时也能继续使用。",
-                "extras.windows": "Windows 桌面端",
-                "extras.windowsText": "可选择安装版、免安装版或 ZIP 压缩包。",
+                "extras.windows": "客户端",
+                "extras.windowsText": "Windows 和 Android 暂未开放下载，iOS 正在开发中。",
                 "privacy.label": "隐私与数据控制",
                 "privacy.title": "默认留在本地，连接什么由你决定。",
                 "privacy.text": "记录默认保存在你的设备上。只有当你主动启用同步或备份功能时，相关数据才会发送到 Google Calendar、WebDAV 或你选择的其他服务。",

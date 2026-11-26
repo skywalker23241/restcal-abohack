@@ -23,6 +23,8 @@
 
 </div>
 
+An iOS development preview is available in source. See the [iOS setup guide](ios/README.md) for Mac setup and current limitations. No installable release is available yet.
+
 ---
 
 RestCal is a leave and attendance calendar designed for people working in China. Record attendance and leave across day, week, month, and year views; calculate working days, salary deductions, and estimated take-home pay; receive advance reminders for train-ticket sales around public holidays; and generate polished leave notes and salary slips.

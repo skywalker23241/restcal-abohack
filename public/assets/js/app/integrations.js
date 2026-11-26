@@ -29,7 +29,7 @@ function saveIntegrationPreferences() {
 
 async function refreshGoogleConnection() {
     const nativeApp = Boolean(window.xiuliGoogleCalendar)
-        || document.documentElement.classList.contains("android-shell");
+        || window.Capacitor?.isNativePlatform?.();
     googleConnection = {connected: false, unavailable: true, development: nativeApp};
     renderGoogleConnection();
 }
@@ -59,7 +59,7 @@ function formatSyncTime(value) {
 }
 
 function openGoogleConfig() {
-    const message = window.xiuliGoogleCalendar || document.documentElement.classList.contains("android-shell")
+    const message = window.xiuliGoogleCalendar || window.Capacitor?.isNativePlatform?.()
         ? "这项功能还在开发中，敬请期待。"
         : "网页版暂不支持连接 Google 日历。";
     showToast(message, "error", {duration: 5000});

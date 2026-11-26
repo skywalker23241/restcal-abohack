@@ -7,7 +7,7 @@
     let observer = null;
 
     const EN = {
-        "航空公司官网": "Airline websites", "国航官网": "Air China", "南航官网": "China Southern", "手动填写": "Enter manually", "携带机场日期": "Includes airports and date",
+        "网页版": "Web app", "浏览器打开即用，无需安装。": "Open in your browser. No installation needed.", "桌面客户端下载暂未开放。": "Desktop downloads are currently unavailable.", "Android 客户端下载暂未开放。": "Android downloads are currently unavailable.", "暂未开放": "Not available yet", "适用于 iPhone 和 iPad，正在开发中。": "An app for iPhone and iPad is in development.", "即将推出": "Coming soon", "航空公司官网": "Airline websites", "国航官网": "Air China", "南航官网": "China Southern", "iOS WebDAV 暂不可用，请使用 CSV 备份与恢复。": "WebDAV is not yet available on iOS. Use CSV backup and restore.", "手动填写": "Enter manually", "携带机场日期": "Includes airports and date",
         "机场与火车站分开保存。选择航空公司官网查询购票；无法自动填写时，可复制行程。机场名单为内地运输机场（截至 2025 年底）。": "Airports are saved separately. Search and book on airline websites; copy the itinerary when prefill is unavailable. Includes mainland airports as of end-2025.",
         "火车票": "Train tickets", "机票 · App": "Flights · App", "起售时间": "Sale times",
         "选择车站": "Choose a station", "选择出发站": "Choose origin station", "选择到达站": "Choose destination station",

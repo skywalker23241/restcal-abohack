@@ -2,6 +2,11 @@
 
 欢迎改进休历。
 
+iOS 接入与 Mac 运行步骤见 [ios/README.md](ios/README.md)。`npm run prepare:ios`
+从 `public/` 准备 iOS 资源并同步工程，`npm run verify:ios` 检查其共用 Web 界面。
+移动端资源复制统一由 `scripts/build-mobile-web.cjs` 完成，不引入前端构建工具。
+本次未新增前端脚本或样式文件，传统脚本加载顺序保持不变。
+
 ## 开发方式
 
 项目没有前端构建步骤，发布文件统一放在 `public/`。介绍页是

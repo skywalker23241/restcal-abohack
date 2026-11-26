@@ -7579,3 +7579,19 @@ html.theme-anim #themeToggle .icon {
         padding-inline: 8px;
     }
 }
+
+/* Labels are available to iOS without changing the existing web navigation. */
+.bottom-nav-label { display: none; }
+@media (max-width: 768px) {
+    .ios-shell { -webkit-text-size-adjust: 100%; }
+    .ios-shell .bottom-nav { height: 72px; border-radius: 24px; }
+    .ios-shell .bottom-nav-btn { grid-template-rows: 28px 18px; align-content: center; gap: 3px; }
+    .ios-shell .bottom-nav-btn::before { width: 64px; height: 52px; border-radius: 16px; }
+    .ios-shell .bottom-nav-label { display: block; position: relative; font-size: 12px; font-weight: 600; line-height: 18px; }
+    .ios-shell input, .ios-shell textarea, .ios-shell select { font-size: max(16px, 1em); }
+    .ios-shell .btn, .ios-shell .icon-only { min-height: 44px; }
+    .ios-shell .icon-only { min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ios-shell *, .ios-shell *::before, .ios-shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

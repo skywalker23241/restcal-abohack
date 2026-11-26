@@ -322,6 +322,7 @@ function webdavAuthHeader() {
 // 桌面版走主进程，Android APK 走原生 OkHttp（支持 PROPFIND、MKCOL 等 WebDAV
 // 方法且不受浏览器 CORS 限制），网页/PWA 才走同源服务端代理。
 async function webdavRequest(method, {url, headers = {}, body} = {}) {
+    if (document.documentElement.classList.contains("ios-shell")) throw new Error("iOS WebDAV 暂不可用，请使用 CSV 备份与恢复。");
     const target = url || webdavTargetUrl();
     if (!target) throw new Error("请先填写服务器地址");
     const reqHeaders = {Authorization: webdavAuthHeader(), ...headers};

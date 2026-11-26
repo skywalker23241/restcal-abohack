@@ -469,6 +469,8 @@ async function fetchQuoteRaw(url, signal) {
 }
 
 async function requestQuote(iso) {
+    // Native bundles have no same-origin proxy; retain the built-in offline quotes.
+    if (window.Capacitor?.isNativePlatform?.()) return;
     if (getCachedQuote(iso) || quoteInflight.has(iso)) return;
     const language = getLanguage();
     quoteInflight.add(iso);

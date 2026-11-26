@@ -63,7 +63,7 @@ function calculateStats(year, month) {
     return stats;
 }
 
-function exportIcsFile(targetYear) {
+async function exportIcsFile(targetYear) {
     if (!window.XiuliIcs) {
         showToast("iCalendar 导出模块未加载", "danger");
         return;
@@ -106,6 +106,11 @@ function exportIcsFile(targetYear) {
     });
 
     const filename = targetYear ? `RestCal-${targetYear}年度日历.ics` : `RestCal-全量日历.ics`;
+    if (window.Capacitor?.Plugins?.RestCalFiles?.share) {
+        try { await window.Capacitor.Plugins.RestCalFiles.share({filename, content: icsContent}); }
+        catch (error) { showToast(String(error.message || error), "error"); }
+        return;
+    }
     XiuliIcs.downloadIcs(icsContent, filename);
     showToast(`已成功导出 ${filename}`);
 }
@@ -435,6 +440,12 @@ async function downloadCurrentReceiptImage() {
         await document.fonts.ready.catch(() => {});
     }
     const canvas = await receiptCanvas(currentReceipt);
+    if (window.Capacitor?.Plugins?.RestCalFiles?.share) {
+        try {
+            await window.Capacitor.Plugins.RestCalFiles.share({filename: `${currentReceipt.filename}.png`, content: canvas.toDataURL("image/png").split(",")[1], base64: true});
+        } catch (error) { showToast(String(error.message || error), "error"); }
+        return;
+    }
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
     a.download = `${currentReceipt.filename}.png`;
@@ -710,7 +721,7 @@ function countLeaveDays(start, end, type) {
     return dates.filter(iso => getDayInfo(fromISO(iso)).isWorkday).length;
 }
 
-function exportCsv() {
+async function exportCsv() {
     syncSettingsFromInputs();
     saveState();
     const rows = [[...CSV_HEADERS, CSV_USER_DATA_HEADER]];
@@ -737,6 +748,15 @@ function exportCsv() {
     });
     if (!includesUserData) rows.push([...CSV_HEADERS.map(() => ""), userDataJson]);
     const csv = "\ufeff" + rows.map(row => row.map(csvEscape).join(",")).join("\n");
+    const nativeFiles = window.Capacitor?.Plugins?.RestCalFiles;
+    if (nativeFiles?.share) {
+        try {
+            await nativeFiles.share({filename: `RestCal-backup-${toISO(new Date())}.csv`, content: csv});
+        } catch (error) {
+            showToast(String(error.message || error), "error");
+        }
+        return;
+    }
     const blob = new Blob([csv], {type: "text/csv;charset=utf-8"});
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
