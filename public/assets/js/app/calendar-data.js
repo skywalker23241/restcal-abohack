@@ -63,10 +63,12 @@ async function loadRemoteCalendarYear(year) {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 4500);
     try {
-        const sources = [
-            {url: CALENDAR_API.localYearJson(year), remote: false},
-            {url: CALENDAR_API.remoteYearJson(year), remote: true}
-        ];
+        const sources = window.RESTCAL_CALENDAR_YEARS
+            ? [{url: CALENDAR_API.remoteYearJson(year), remote: true}]
+            : [
+                {url: CALENDAR_API.localYearJson(year), remote: false},
+                {url: CALENDAR_API.remoteYearJson(year), remote: true}
+            ];
         let loaded = false;
         for (const source of sources) {
             const response = await fetch(source.url, {

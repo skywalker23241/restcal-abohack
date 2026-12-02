@@ -18,9 +18,10 @@ const near = (actual, expected, message) =>
     );
 
 // 一个月的统计，只包含 payroll 用得到的字段。
-function stats(expectedWorkdays, leave = {}) {
+function stats(expectedWorkdays, leave = {}, overtimePayWeightedHours = 0) {
     return {
         expectedWorkdays,
+        overtimePayWeightedHours,
         leaveByStatus: {personal: 0, sick: 0, annual: 0, comp: 0, ...leave}
     };
 }
@@ -51,7 +52,7 @@ assert.deepEqual(DEFAULT_LEAVE_RATES, {personal: 100, sick: 50, annual: 0, comp:
 {
     const snapshot = monthlySnapshot({stats: FULL_MONTH, salary: 30000});
     assert.deepEqual(Object.keys(snapshot).sort(), [
-        "actual", "daily", "deduction", "estimatedTax", "isCumulative", "leaveDeduction", "salary", "taxDetails"
+        "actual", "daily", "deduction", "estimatedTax", "isCumulative", "leaveDeduction", "overtimePay", "salary", "taxDetails"
     ]);
 }
 
@@ -224,6 +225,51 @@ assert.deepEqual(DEFAULT_LEAVE_RATES, {personal: 100, sick: 50, annual: 0, comp:
         withLeave.taxDetails.cumulativeTaxableTotal < withoutLeave.taxDetails.cumulativeTaxableTotal,
         "前期请假应该拉低累计应纳税所得额"
     );
+}
+
+// 13. 半天 / 按小时请假按实际天数折算扣款。
+{
+    const snapshot = monthlySnapshot({
+        stats: stats(20, {personal: 0.5, sick: 0.25}),
+        salary: 20000,
+        fixedDeductions: 2000,
+        estimatedTax: 0,
+        taxMode: "simple"
+    });
+    const daily = 1000;
+    near(snapshot.leaveDeduction, daily * (0.5 + 0.25 * 0.5), "半天与小时折算请假扣款");
+    near(snapshot.actual, 20000 - 625 - 2000, "小数天数请假实发");
+}
+
+// 14. 计费加班（含 1.5x 与 2.0x）计入加班费与累计个税，应出勤 0 时不产生 NaN。
+{
+    const weightedHours = 4 * 1.5 + 8 * 2; // 22 等效小时
+    const snapshot = monthlySnapshot({
+        ...CUMULATIVE_BASE,
+        stats: stats(22, {}, weightedHours),
+        dailyWorkHours: 8,
+        priorMonthStats: []
+    });
+    const expectedOvertimePay = (30000 / 22 / 8) * weightedHours;
+    near(snapshot.overtimePay, expectedOvertimePay, "加班费按时薪与倍率计算");
+    near(snapshot.taxDetails.cumulativeTaxableTotal, MONTHLY_TAXABLE + expectedOvertimePay, "加班费计入应纳税所得额");
+    near(snapshot.estimatedTax, (MONTHLY_TAXABLE + expectedOvertimePay) * 0.03, "加班费计入累计个税");
+    near(snapshot.actual, 30000 + expectedOvertimePay - 3000 - snapshot.estimatedTax, "含加班费实发工资");
+
+    const febWithOvertime = monthlySnapshot({
+        ...CUMULATIVE_BASE,
+        stats: stats(22, {}, weightedHours),
+        dailyWorkHours: 8,
+        priorMonthStats: [FULL_MONTH]
+    });
+    near(febWithOvertime.estimatedTax, (MONTHLY_TAXABLE * 2 + expectedOvertimePay) * 0.1 - 2520 - MONTHLY_TAXABLE * 0.03, "跨档后含加班费累计个税");
+
+    const zeroDays = monthlySnapshot({
+        stats: stats(0, {}, 12),
+        salary: 30000
+    });
+    near(zeroDays.overtimePay, 0, "应出勤 0 时加班费为 0");
+    assert.ok(Number.isFinite(zeroDays.actual));
 }
 
 console.log("Payroll tests passed");

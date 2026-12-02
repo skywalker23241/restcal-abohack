@@ -109,11 +109,14 @@ function matchesSearchStatus(status, info, record) {
 }
 
 function buildSearchResult(iso, date, info, record) {
-    const label = record?.status
-        ? `${STATUS_LABELS[record.status]}${record.overtime ? " + 加班" : ""}`
+    const statusText = record?.status
+        ? (LEAVE_STATUSES.includes(record.status) ? formatLeaveStatusLabel(record) : STATUS_LABELS[record.status])
+        : "";
+    const label = statusText
+        ? `${statusText}${record.overtime ? " + 加班" : ""}`
         : record?.overtime ? "加班"
         : (info.holidayName || (info.makeupName ? "调休上班" : info.isWeekend ? "周末" : "工作日"));
-    const meta = [weekdayName(date), getLunarText(date), info.holidayName, info.makeupName, record?.reason, record?.overtime?.reason, record?.overtime ? `${record.overtime.hours} 小时` : "", record?.note]
+    const meta = [weekdayName(date), getLunarText(date), info.holidayName, info.makeupName, record?.reason, record?.overtime?.reason, record?.overtime ? `${record.overtime.hours} 小时${record.overtime.settlement === "pay" ? " · 加班费" : ""}` : "", record?.note]
         .filter(Boolean)
         .join(" · ");
     const tone = record?.status || (record?.overtime ? "overtime" : (info.isHoliday ? "holiday" : info.isWeekend ? "weekend" : ""));

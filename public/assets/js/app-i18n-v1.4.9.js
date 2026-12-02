@@ -375,7 +375,36 @@
         "Google 自动同步目前支持休历桌面版": "Google auto-sync is available in the RestCal desktop app",
 
         // 节日简称（拼在 · 复合文本里出现）与占位示例
-        "端午": "Dragon Boat Festival", "项目上线": "product launch"
+        "端午": "Dragon Boat Festival", "项目上线": "product launch",
+        "请选择有效的开始日期和结束日期。": "Please select a valid start and end date.",
+        "请选择有效的开始日期和结束日期": "Please select a valid start and end date",
+        "假期首日": "First holiday day",
+        "假期前一天晚上": "Evening before holiday",
+        "假期最后一天": "Last holiday day",
+        "假期结束后一天": "Day after holiday",
+        "换算倍率": "Rate",
+        "1.0x (常规)": "1.0x (Standard)",
+        "1.5x (工作日加班)": "1.5x (Workday OT)",
+        "2.0x (休息日加班)": "2.0x (Weekend OT)",
+        "3.0x (法定节假日)": "3.0x (Holiday OT)",
+        "结算方式": "Settlement",
+        "折算调休": "Comp leave",
+        "计入加班费": "Overtime pay",
+        "加班不会覆盖当天状态；计入加班费时将按小时薪资与倍率计入本月工资。": "Overtime does not replace the day's status; paid overtime adds hourly pay × rate to this month's salary.",
+        "请假时长": "Leave duration",
+        "全天": "Full day",
+        "上午 0.5天": "AM 0.5d",
+        "下午 0.5天": "PM 0.5d",
+        "上午 0.5 天": "AM 0.5d",
+        "下午 0.5 天": "PM 0.5d",
+        "上午": "AM",
+        "下午": "PM",
+        "按小时": "By hours",
+        "请假工时": "Leave hours",
+        "请假工时应为 0.5–24 小时": "Leave hours must be between 0.5 and 24",
+        "请输入 0.5–24 小时": "Enter 0.5–24 hours",
+        "加班费": "Overtime pay",
+        "撤销": "Undo"
     };
 
     function translateCore(value) {
@@ -447,6 +476,21 @@
             if (pendingItem) translated = `${EN[pendingItem[1]] || pendingItem[1]} · Pending`;
             const datedStatus = trimmed.match(/^(\d{4}-\d{2}-\d{2}) (工作日|周末|节假日|出勤|事假|病假|年假|调休)$/);
             if (datedStatus) translated = `${datedStatus[1]} ${EN[datedStatus[2]]}`;
+            const statusOvertime = trimmed.match(/^(.+?) \+ 加班$/);
+            if (statusOvertime) {
+                const base = translateCore(statusOvertime[1]);
+                if (base !== statusOvertime[1]) translated = `${base} + Overtime`;
+            }
+            const leaveWithDuration = trimmed.match(/^(事假|病假|年假|调休) (.+)$/);
+            if (leaveWithDuration) {
+                const suffix = leaveWithDuration[2];
+                const part = translateCore(suffix);
+                if (part !== suffix || /^\d+(?:\.\d+)?[hd]$/.test(suffix)) {
+                    translated = `${EN[leaveWithDuration[1]]} ${part}`;
+                }
+            }
+            const tripRule = trimmed.match(/^(去程|返程)：(假期首日|假期前一天晚上|假期最后一天|假期结束后一天)$/);
+            if (tripRule) translated = `${EN[tripRule[1]]}: ${EN[tripRule[2]]}`;
         }
         if (!translated && trimmed.includes("，")) {
             const parts = trimmed.split("，");
@@ -513,7 +557,19 @@
                 [/^额度 (\d+(?:\.\d+)?) 天$/, "Allowance: $1 days"],
                 [/^今天 (\d{2}:\d{2})$/, "Today $1"],
                 [/^(\d{1,2})月(\d{1,2})日$/, "$1/$2"],
-                [/^：已用 (\d+(?:\.\d+)?) 天 \/ 额度 (\d+(?:\.\d+)?) 天 \/ 剩余 (\d+(?:\.\d+)?) 天$/, ": $1 used / $2 total / $3 left"]
+                [/^：已用 (\d+(?:\.\d+)?) 天 \/ 额度 (\d+(?:\.\d+)?) 天 \/ 剩余 (\d+(?:\.\d+)?) 天$/, ": $1 used / $2 total / $3 left"],
+                [/^：已用 (\d+(?:\.\d+)?) 天 \/ 额度 (\d+(?:\.\d+)?) 天$/, ": $1 used / $2 total"],
+                [/^\(含加班折算 \+(\d+(?:\.\d+)?) 天\)$/, "(incl. overtime credit +$1 days)"],
+                [/^\(含上期结转 \+(\d+(?:\.\d+)?) 天\)$/, "(incl. carryover +$1 days)"],
+                [/^\/ 剩余 (\d+(?:\.\d+)?) 天$/, "/ $1 left"],
+                [/^加 (\d+(?:\.\d+)?)h$/, "OT $1h"],
+                [/^加班 (\d+(?:\.\d+)?) 小时$/, "Overtime $1 h"],
+                [/^折合 (\d+(?:\.\d+)?) 天$/, "Equals $1 d"],
+                [/^(\d+(?:\.\d+)?)h$/, "$1h"],
+                [/^(\d+(?:\.\d+)?)d$/, "$1d"],
+                [/^提前 (\d+) 天$/, "$1 days ahead"],
+                [/^(.+) \/ 月$/, "$1 / month"],
+                [/^(\d+(?:\.\d+)?) 小时$/, "$1 h"]
             ];
             // 上面那些需要递归翻译的规则更具体，已经出结果就不要被这里的通用规则盖掉。
             if (!translated) {

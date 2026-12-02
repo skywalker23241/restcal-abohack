@@ -63,6 +63,13 @@
         );
     }
 
+    function overtimePayFor(stats, daily, dailyWorkHours) {
+        const weightedHours = positive(stats?.overtimePayWeightedHours);
+        const hoursPerDay = positive(dailyWorkHours) || 8;
+        if (daily <= 0 || weightedHours <= 0) return 0;
+        return (daily / hoursPerDay) * weightedHours;
+    }
+
     function taxableIncome(gross, fixedDeductions, specialDeductions) {
         return Math.max(0, gross - fixedDeductions - TAX_THRESHOLD - specialDeductions);
     }
@@ -77,17 +84,18 @@
 
     // 累计预扣：先算到本月为止的累计税额，再减去前几个月已预扣的部分。
     // 前几个月按当前月薪回推（休历不保存历史工资），所以调薪后的估算会有偏差。
-    function cumulativeTax({priorMonthStats, salary, fixedDeductions, specialDeductions, rates, currentLeaveDeduction}) {
+    function cumulativeTax({priorMonthStats, salary, fixedDeductions, specialDeductions, rates, currentLeaveDeduction, currentOvertimePay, dailyWorkHours}) {
         let cumulativeTaxablePrior = 0;
         for (const monthStats of priorMonthStats || []) {
             const daily = dailyRate(salary, monthStats.expectedWorkdays);
             const monthLeaveDeduction = leaveDeductionFor(monthStats, daily, rates);
-            const monthGross = Math.max(0, salary - monthLeaveDeduction);
+            const monthOvertimePay = overtimePayFor(monthStats, daily, dailyWorkHours);
+            const monthGross = Math.max(0, salary + monthOvertimePay - monthLeaveDeduction);
             cumulativeTaxablePrior += taxableIncome(monthGross, fixedDeductions, specialDeductions);
         }
         const paidPrior = taxOn(cumulativeTaxablePrior).tax;
 
-        const currentGross = Math.max(0, salary - currentLeaveDeduction);
+        const currentGross = Math.max(0, salary + currentOvertimePay - currentLeaveDeduction);
         const cumulativeTaxableTotal = cumulativeTaxablePrior + taxableIncome(currentGross, fixedDeductions, specialDeductions);
         const total = taxOn(cumulativeTaxableTotal);
 
@@ -112,6 +120,7 @@
      * @param {number}   input.specialDeductions 专项附加扣除（cumulative 模式）
      * @param {string}   input.taxMode           "simple" | "cumulative"
      * @param {object}   input.rates             各类请假扣薪比例（%）
+     * @param {number}   input.dailyWorkHours    每日标准工作时长（默认 8）
      * @param {object[]} input.priorMonthStats   cumulative 模式下本年 1..month-1 的统计
      */
     function monthlySnapshot({
@@ -122,16 +131,19 @@
         specialDeductions,
         taxMode,
         rates,
+        dailyWorkHours,
         priorMonthStats
     } = {}) {
         const monthlySalary = positive(salary);
         const deduction = positive(fixedDeductions);
         const special = positive(specialDeductions);
+        const hoursPerDay = positive(dailyWorkHours) || 8;
         const normalizedRates = normalizeRates(rates);
         const isCumulative = taxMode === "cumulative";
 
         const daily = dailyRate(monthlySalary, stats?.expectedWorkdays);
         const leaveDeduction = leaveDeductionFor(stats, daily, normalizedRates);
+        const overtimePay = overtimePayFor(stats, daily, hoursPerDay);
 
         let tax = positive(estimatedTax);
         let taxDetails = null;
@@ -143,7 +155,9 @@
                 fixedDeductions: deduction,
                 specialDeductions: special,
                 rates: normalizedRates,
-                currentLeaveDeduction: leaveDeduction
+                currentLeaveDeduction: leaveDeduction,
+                currentOvertimePay: overtimePay,
+                dailyWorkHours: hoursPerDay
             });
             tax = taxDetails.currentMonthTax;
         }
@@ -156,7 +170,8 @@
             taxDetails,
             daily,
             leaveDeduction,
-            actual: Math.max(0, monthlySalary - leaveDeduction - deduction - tax)
+            overtimePay,
+            actual: Math.max(0, monthlySalary + overtimePay - leaveDeduction - deduction - tax)
         };
     }
 

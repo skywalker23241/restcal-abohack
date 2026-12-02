@@ -62,4 +62,7 @@ async function run() {
     console.log("Buttons verified: 8 themes, readable text, soft theme outlines, disabled states and mobile layout.");
 }
 app.whenReady().then(run).then(() => app.exit(0)).catch(error => {console.error(error); app.exit(1);});
-app.on("quit", () => fs.rmSync(profile, {recursive: true, force: true}));
+app.on("quit", () => {
+    // Windows may retain Chromium cache handles until the process has exited.
+    try { fs.rmSync(profile, {recursive: true, force: true}); } catch { }
+});

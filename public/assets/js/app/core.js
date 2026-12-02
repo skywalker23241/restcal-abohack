@@ -286,6 +286,7 @@ function normalizeHabits(habits) {
 
 function normalizeHabitCheckins(checkins, habits = []) {
     const normalized = {};
+
     habits.forEach(habit => { normalized[habit.id] = {}; });
     const entries = Object.entries(checkins || {});
     const isLegacy = entries.some(([key]) => isValidISODate(key));
@@ -306,8 +307,48 @@ function normalizeHabitCheckins(checkins, habits = []) {
     return normalized;
 }
 
+function roundLeaveDays(value) {
+    return Math.round((Number(value) || 0) * 1000) / 1000;
+}
+
+function recordLeaveDuration(record, dailyWorkHours = state.workSchedule?.dailyWorkHours || 8) {
+    if (!record || !LEAVE_STATUSES.includes(record.status)) return 0;
+    if (record.leavePeriod === "hours" && Number.isFinite(Number(record.leaveHours)) && Number(record.leaveHours) > 0) {
+        const hours = clampNumber(record.leaveHours, 0.5, 24, 2);
+        const base = Number(dailyWorkHours) > 0 ? Number(dailyWorkHours) : 8;
+        return Math.min(1, roundLeaveDays(hours / base));
+    }
+    if (Number.isFinite(Number(record.leaveDays)) && Number(record.leaveDays) > 0) {
+        return Math.min(1, roundLeaveDays(record.leaveDays));
+    }
+    if (record.leavePeriod === "am" || record.leavePeriod === "pm") return 0.5;
+    return 1;
+}
+
+function formatLeaveDurationText(record, {short = false} = {}) {
+    if (!record || !LEAVE_STATUSES.includes(record.status)) return "";
+    const days = recordLeaveDuration(record);
+    if (days >= 1) return "";
+    if (record.leavePeriod === "hours" && Number.isFinite(Number(record.leaveHours)) && Number(record.leaveHours) > 0) {
+        const hours = clampNumber(record.leaveHours, 0.5, 24, 2);
+        return short ? `${hours}h` : `${hours} 小时`;
+    }
+    if (record.leavePeriod === "am") return short ? "上午" : "上午 0.5 天";
+    if (record.leavePeriod === "pm") return short ? "下午" : "下午 0.5 天";
+    return short ? `${days}d` : `${days} 天`;
+}
+
+function formatLeaveStatusLabel(record, {short = false} = {}) {
+    if (!record?.status) return "";
+    const base = STATUS_LABELS[record.status] || record.status;
+    const duration = formatLeaveDurationText(record, {short});
+    return duration ? `${base} ${duration}` : base;
+}
+
 function normalizeRecords(records, workSchedule = DEFAULT_USER_DATA.workSchedule) {
+    const dailyHours = Number(workSchedule?.dailyWorkHours) > 0 ? Number(workSchedule.dailyWorkHours) : 8;
     const normalized = {};
+
     for (const [iso, value] of Object.entries(records || {})) {
         if (!isValidISODate(iso) || !value || typeof value !== "object" || Array.isArray(value)) continue;
         const record = {...value};
@@ -315,6 +356,7 @@ function normalizeRecords(records, workSchedule = DEFAULT_USER_DATA.workSchedule
             record.overtime = {
                 hours: clampNumber(record.overtimeHours, 0.5, 24, 8),
                 rate: clampNumber(record.overtimeRate, 0.1, 10, 1),
+                settlement: "comp",
                 reason: typeof record.reason === "string" ? record.reason : "",
                 updatedAt: record.updatedAt || ""
             };
@@ -327,9 +369,35 @@ function normalizeRecords(records, workSchedule = DEFAULT_USER_DATA.workSchedule
             record.overtime = {
                 hours: clampNumber(record.overtime.hours, 0.5, 24, 2),
                 rate: clampNumber(record.overtime.rate, 0.1, 10, 1),
+                settlement: record.overtime.settlement === "pay" ? "pay" : "comp",
                 reason: typeof record.overtime.reason === "string" ? record.overtime.reason : "",
                 updatedAt: typeof record.overtime.updatedAt === "string" ? record.overtime.updatedAt : (record.updatedAt || "")
             };
+        }
+        if (LEAVE_STATUSES.includes(record.status)) {
+            const period = ["full", "am", "pm", "hours"].includes(record.leavePeriod) ? record.leavePeriod : "";
+            if (period === "hours") {
+                const hours = clampNumber(record.leaveHours, 0.5, 24, 2);
+                record.leavePeriod = "hours";
+                record.leaveHours = hours;
+                record.leaveDays = Math.min(1, roundLeaveDays(hours / dailyHours));
+            } else if (period === "am" || period === "pm") {
+                record.leavePeriod = period;
+                record.leaveDays = 0.5;
+                delete record.leaveHours;
+            } else if (Number.isFinite(Number(record.leaveDays)) && Number(record.leaveDays) > 0 && Number(record.leaveDays) < 1) {
+                record.leaveDays = roundLeaveDays(record.leaveDays);
+                record.leavePeriod = period || "full";
+                delete record.leaveHours;
+            } else {
+                delete record.leavePeriod;
+                delete record.leaveHours;
+                delete record.leaveDays;
+            }
+        } else {
+            delete record.leavePeriod;
+            delete record.leaveHours;
+            delete record.leaveDays;
         }
         normalized[iso] = record;
     }

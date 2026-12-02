@@ -35,9 +35,26 @@ function openModal(iso) {
         button.classList.toggle("active", isOvertime ? pendingOvertime : button.dataset.action === pendingStatus);
     });
     if (els.modalOvertimeHours) els.modalOvertimeHours.value = String(record.overtime?.hours || 2);
-    if (els.modalOvertimeRate) els.modalOvertimeRate.value = String(record.overtime?.rate || 1);
+    if (els.modalOvertimeRate) {
+        els.modalOvertimeRate.value = String(record.overtime?.rate || 1);
+        syncEnhancedSelect(els.modalOvertimeRate);
+    }
+    if (els.modalOvertimeSettlement) {
+        els.modalOvertimeSettlement.value = record.overtime?.settlement === "pay" ? "pay" : "comp";
+        syncEnhancedSelect(els.modalOvertimeSettlement);
+    }
     if (els.modalOvertimeScope) els.modalOvertimeScope.value = scheduledWorkday ? "workdays" : "rest-days";
     if (els.modalOvertimeReason) els.modalOvertimeReason.value = record.overtime?.reason || "";
+    const dailyHours = Number(state.workSchedule?.dailyWorkHours) > 0 ? Number(state.workSchedule.dailyWorkHours) : 8;
+    const initialPeriod = LEAVE_STATUSES.includes(record.status)
+        ? (["am", "pm", "hours"].includes(record.leavePeriod)
+            ? record.leavePeriod
+            : (Number(record.leaveDays) > 0 && Number(record.leaveDays) < 1 ? "hours" : "full"))
+        : "full";
+    const initialLeaveHours = record.leavePeriod === "hours" && Number(record.leaveHours) > 0
+        ? record.leaveHours
+        : (Number(record.leaveDays) > 0 && Number(record.leaveDays) < 1 ? roundLeaveDays(Number(record.leaveDays) * dailyHours) : 2);
+    chooseLeavePeriod(initialPeriod, initialLeaveHours);
     renderModalHabits();
     updateReasonFieldVisibility(pendingStatus);
     els.modalSave.disabled = false;
@@ -146,7 +163,13 @@ async function initCalendarDeepLinks() {
 function activeCalendarEvent() {
     const iso = activeDate;
     const status = pendingStatus && pendingStatus !== "clear" ? pendingStatus : "";
-    const statusLabel = STATUS_LABELS[status] || "";
+    const statusLabel = pendingStatus && LEAVE_STATUSES.includes(pendingStatus)
+        ? formatLeaveStatusLabel({
+            status: pendingStatus,
+            leavePeriod: pendingLeavePeriod,
+            leaveHours: Number(els.modalLeaveHours?.value) || 2
+        })
+        : (STATUS_LABELS[status] || "");
     const reason = LEAVE_STATUSES.includes(status) ? els.modalReason.value.trim() : "";
     const note = els.modalNote.value.trim();
     const overtimeHours = pendingOvertime ? Number(els.modalOvertimeHours?.value) || 0 : 0;
@@ -353,6 +376,8 @@ function showToast(message, tone = "success", options = {}) {
     }
     toast.addEventListener("mouseenter", pauseDismissTimer);
     toast.addEventListener("mouseleave", startDismissTimer);
+    toast.dataset.toastKey = message;
+    els.toastRegion.replaceChildren();
     els.toastRegion.appendChild(toast);
     window.setTimeout(() => toast.classList.add("show"), 10);
     startDismissTimer();

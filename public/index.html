@@ -375,6 +375,7 @@
 
         .hero-title-prefix {
             display: inline-block;
+            white-space: pre-wrap;
             transition: opacity .24s ease, transform .24s ease, filter .24s ease;
         }
 
@@ -1072,6 +1073,12 @@
             pointer-events: none;
         }
 
+        html[lang="en"] .source-shell::after {
+            content: "OSS";
+            font-family: var(--font-display);
+            letter-spacing: -0.04em;
+        }
+
         .source-shell-plain::after { content: none; }
 
         .oss {
@@ -1682,7 +1689,6 @@
                         <li><a href="https://t.me/restcalabohack" target="_blank" rel="noopener noreferrer">Telegram ↗</a></li>
                         <li><a href="https://github.com/skywalker23241/restcal-abohack">GitHub ↗</a></li>
                         <li><a href="https://github.com/skywalker23241/restcal-abohack/issues" data-i18n="footer.issue">Report an issue ↗</a></li>
-                        <li><span class="footer-placeholder" data-i18n="footer.comingSoon">Coming soon</span></li>
                     </ul>
                 </nav>
             </div>

@@ -151,7 +151,7 @@
     --st-annual: #ab94ec;
     --st-comp: #6cc7ba;
     --st-overtime: #60a5fa;
-    --st-holiday: #e8826b;
+    --st-holiday: #f09580;
     --st-makeup: #c489e8;
     --st-weekend: #968d7c;
     --tint-strength: 14%;
@@ -239,6 +239,7 @@ button {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex: 0 0 auto;
     min-width: 0;
     margin: 0;
     padding: 2px 4px 2px 0;
@@ -272,6 +273,7 @@ h1 {
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: 0.02em;
+    white-space: nowrap;
 }
 
 .subtitle {
@@ -815,8 +817,8 @@ h1 {
 /* ===== 多习惯打卡 ===== */
 .habit-marker {
     position: absolute;
-    right: 7px;
-    bottom: 7px;
+    top: 6px;
+    left: 6px;
     display: grid;
     place-items: center;
     width: 16px;
@@ -828,8 +830,10 @@ h1 {
     font-weight: 800;
     line-height: 1;
 }
-.week-row
-.habit-marker { right: 10px; bottom: 6px; }
+.week-row .habit-marker {
+    position: static;
+    flex: 0 0 auto;
+}
 .mini-day.habit-done { box-shadow: inset 0 0 0 1.5px var(--primary); }
 
 .habit-check-row {
@@ -2458,6 +2462,26 @@ i.icon {
     margin-top: 0;
 }
 
+.calendar-year-key,
+.calendar-year-key > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.calendar-year-key {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.calendar-year-key .mini-day {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--border);
+}
+
 .calendar-tip {
     color: var(--muted);
     white-space: nowrap;
@@ -2648,7 +2672,10 @@ i.icon {
 .ticket-history summary:hover { color: var(--foreground); }
 .ticket-history summary:hover .ticket-history-toggle { border-color: var(--primary); background: var(--accent); }
 .ticket-history-list { opacity: .7; }
-.ticket-guide { display: grid; gap: 8px; padding: 12px 2px 0; border-top: 1px solid var(--border); }
+.ticket-guide { display: grid; gap: 8px; flex: 0 0 auto; padding: 14px 22px 16px; border-top: 1px solid var(--border); }
+@media (max-width: 760px) {
+    .ticket-guide { padding: 12px 14px max(16px, env(safe-area-inset-bottom)); }
+}
 .ticket-guide p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .ticket-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .ticket-links .btn { min-height: 36px; padding: 7px 12px; font-size: 12px; white-space: normal; text-decoration: none; }
@@ -2750,8 +2777,8 @@ i.icon {
 
 .note-marker {
     position: absolute;
-    top: -1px;
-    right: -1px;
+    top: 2px;
+    right: 2px;
     width: 14px;
     height: 14px;
     overflow: hidden;
@@ -2796,6 +2823,53 @@ i.icon {
     transform: translateY(0) scale(1);
 }
 
+.day-solar-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    max-width: 100%;
+}
+
+.day-event-tag {
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--st-comp) 13%, var(--card));
+    color: var(--st-comp);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.day-card.is-holiday .day-event-tag {
+    background: color-mix(in srgb, var(--st-holiday) 13%, var(--card));
+    color: var(--st-holiday);
+}
+
+.day-sub-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.ot-badge {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--st-overtime) 14%, var(--card));
+    color: var(--st-overtime);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
 /* 单行副标签：状态 / 补班 / 节假日 / 节气 / 农历，一格只说一件事 */
 .day-sub {
     max-width: 100%;
@@ -2832,7 +2906,19 @@ i.icon {
 }
 
 .day-card.outside {
-    opacity: 0.45;
+    opacity: 0.62;
+}
+
+.day-card.outside.is-holiday {
+    opacity: 0.78;
+}
+
+[data-theme="dark"] .day-card.outside {
+    opacity: 0.68;
+}
+
+[data-theme="dark"] .day-card.outside.is-holiday {
+    opacity: 0.86;
 }
 
 /* 周末中性灰底；节假日红底红字（周末假日重叠时，靠后的节假日规则胜出）。
@@ -2862,21 +2948,29 @@ i.icon {
 }
 
 :is(.day-card, .week-row).status-personal {
+    --leave-tint: var(--tint-personal);
+    --leave-accent: var(--st-personal);
     background: var(--tint-personal);
     border-color: var(--line-personal);
 }
 
 :is(.day-card, .week-row).status-sick {
+    --leave-tint: var(--tint-sick);
+    --leave-accent: var(--st-sick);
     background: var(--tint-sick);
     border-color: var(--line-sick);
 }
 
 :is(.day-card, .week-row).status-annual {
+    --leave-tint: var(--tint-annual);
+    --leave-accent: var(--st-annual);
     background: var(--tint-annual);
     border-color: var(--line-annual);
 }
 
 :is(.day-card, .week-row).status-comp {
+    --leave-tint: var(--tint-comp);
+    --leave-accent: var(--st-comp);
     background: var(--tint-comp);
     border-color: var(--line-comp);
 }
@@ -2886,12 +2980,36 @@ i.icon {
     border-color: var(--line-overtime);
 }
 
-:is(.day-card, .week-row).has-overtime {
+.day-card.leave-am {
+    background: linear-gradient(to bottom, var(--leave-tint) 0 50%, var(--card) 50% 100%);
+}
+
+.day-card.leave-pm {
+    background: linear-gradient(to bottom, var(--card) 0 50%, var(--leave-tint) 50% 100%);
+}
+
+.day-card.leave-hours {
+    background: linear-gradient(to right, var(--leave-accent) 0 3px, color-mix(in srgb, var(--leave-accent) 7%, var(--card)) 3px 100%);
+}
+
+.week-row.has-overtime {
     box-shadow: inset 0 -3px 0 var(--st-overtime);
 }
 
+.day-card.has-overtime::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 2px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--st-overtime);
+    pointer-events: none;
+}
+
 .day-page.has-overtime {
-    box-shadow: inset 0 -4px 0 var(--st-overtime), var(--shadow-sm);
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--st-overtime) 60%, transparent), var(--shadow-sm);
 }
 
 .solar {
@@ -2935,7 +3053,7 @@ i.icon {
 .week-row {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(84px, auto) 44px minmax(96px, auto) minmax(0, 1fr) auto;
+    grid-template-columns: 84px 44px 124px minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
     min-height: 62px;
@@ -2981,6 +3099,21 @@ i.icon {
 }
 
 /* 周几缀在行尾：字号放大、对比度压低，作低调的行尾水印 */
+.week-row .week-status-cell {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.week-row .week-dow-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
 .week-row .week-dow {
     justify-self: end;
     color: color-mix(in srgb, var(--muted) 55%, transparent);
@@ -2991,6 +3124,7 @@ i.icon {
 }
 
 .week-row .day-sub {
+    flex: 0 0 auto;
     font-size: 13px;
 }
 
@@ -3025,7 +3159,7 @@ i.icon {
     transform: rotate(-.35deg);
 }
 
-.week-row .week-note::before {
+.week-row .week-meta + .week-note::before {
     content: "—";
     margin-right: 6px;
     color: var(--primary);
@@ -3325,14 +3459,24 @@ i.icon {
     display: grid;
     gap: 7px;
     justify-items: center;
+    width: 100%;
+    min-width: 0;
 }
 
 .day-page .tags {
     justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+}
+
+.day-page .tag {
+    white-space: nowrap;
 }
 
 .page-reason {
     max-width: 100%;
+    overflow-wrap: anywhere;
     font-size: 14px;
     line-height: 1.6;
 }
@@ -3470,6 +3614,8 @@ i.icon {
 }
 
 .mini-day {
+    position: relative;
+    overflow: hidden;
     display: grid;
     place-items: center;
     aspect-ratio: 1;
@@ -3499,21 +3645,29 @@ i.icon {
 }
 
 .mini-day.st-personal {
+    --mini-tint: var(--tint-personal);
+    --mini-accent: var(--st-personal);
     background: var(--tint-personal);
     color: var(--st-personal);
 }
 
 .mini-day.st-sick {
+    --mini-tint: var(--tint-sick);
+    --mini-accent: var(--st-sick);
     background: var(--tint-sick);
     color: var(--st-sick);
 }
 
 .mini-day.st-annual {
+    --mini-tint: var(--tint-annual);
+    --mini-accent: var(--st-annual);
     background: var(--tint-annual);
     color: var(--st-annual);
 }
 
 .mini-day.st-comp {
+    --mini-tint: var(--tint-comp);
+    --mini-accent: var(--st-comp);
     background: var(--tint-comp);
     color: var(--st-comp);
 }
@@ -3521,6 +3675,40 @@ i.icon {
 .mini-day.st-overtime {
     background: var(--tint-overtime);
     color: var(--st-overtime);
+}
+
+.mini-day.leave-am {
+    background: linear-gradient(to bottom, var(--mini-tint) 0 50%, transparent 50% 100%);
+}
+
+.mini-day.leave-pm {
+    background: linear-gradient(to bottom, transparent 0 50%, var(--mini-tint) 50% 100%);
+}
+
+.mini-day.leave-hours {
+    background: linear-gradient(to right, var(--mini-accent) 0 2.5px, color-mix(in srgb, var(--mini-accent) 10%, transparent) 2.5px 100%);
+}
+
+.mini-day.has-overtime::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 1px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--st-overtime);
+}
+
+.mini-day.has-note::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: var(--primary);
 }
 
 .mini-day.today {
@@ -3724,6 +3912,19 @@ i.icon {
 
 .month-summary-row .summary-chip:nth-last-child(-n+3) {
     border-bottom: 0;
+}
+
+@media (min-width: 761px) {
+    :is(.month-summary-row, .year-summary-row) .summary-chip:last-child:nth-child(3n + 1) {
+        grid-column: 1 / -1;
+        border-right: 0;
+        border-bottom: 0;
+    }
+
+    :is(.month-summary-row, .year-summary-row):has(> .summary-chip:last-child:nth-child(3n + 1)) .summary-chip:nth-last-child(2),
+    :is(.month-summary-row, .year-summary-row):has(> .summary-chip:last-child:nth-child(3n + 1)) .summary-chip:nth-last-child(3) {
+        border-bottom: 1px solid var(--border);
+    }
 }
 
 .months-summary-row {
@@ -4886,13 +5087,13 @@ html.theme-anim #themeToggle .icon {
 .field input.invalid, .field select.invalid { border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 14%, transparent); }
 .toast-region {
     position: fixed;
-    top: max(20px, env(safe-area-inset-top));
+    top: max(12px, env(safe-area-inset-top));
     left: 50%;
     z-index: 1200;
     display: grid;
     justify-items: center;
     gap: 10px;
-    width: min(400px, calc(100vw - 32px));
+    width: min(380px, calc(100vw - 32px));
     transform: translateX(-50%);
     pointer-events: none;
 }
@@ -4903,8 +5104,8 @@ html.theme-anim #themeToggle .icon {
     width: 100%;
     min-width: 260px;
     max-width: min(400px, calc(100vw - 40px));
-    min-height: 58px;
-    padding: 11px 14px 11px 11px;
+    min-height: 54px;
+    padding: 9px 14px 9px 11px;
     border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
     border-radius: calc(var(--radius) + 2px);
     color: var(--text);
@@ -4980,7 +5181,7 @@ html.theme-anim #themeToggle .icon {
     .product-tour-footer { grid-template-columns: minmax(36px, 1fr) auto auto; gap: 8px; }
     .product-tour-actions .btn { min-width: 0; padding-inline: 9px; }
     .product-tour-click-hint { margin-top: 12px; }
-    .toast-region { top: max(12px, env(safe-area-inset-top)); width: calc(100vw - 24px); justify-items: stretch; }
+    .toast-region { top: max(12px, env(safe-area-inset-top)); right: auto; bottom: auto; left: 50%; width: calc(100vw - 24px); transform: translateX(-50%); justify-items: stretch; }
     .toast { width: auto; min-width: 0; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4989,16 +5190,29 @@ html.theme-anim #themeToggle .icon {
 }
 
 .modal {
+    display: flex;
+    flex-direction: column;
     width: min(500px, 100%);
     max-height: calc(100vh - 32px);
     max-height: calc(100dvh - 32px);
-    overflow: auto;
+    overflow: hidden;
     overscroll-behavior: contain;
     border-radius: var(--radius);
     border: 1px solid var(--border);
     background: var(--popover);
     color: var(--popover-foreground);
     box-shadow: var(--shadow-lg);
+}
+
+.modal > .modal-head,
+.modal > .modal-foot {
+    flex: 0 0 auto;
+}
+
+.modal > .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .modal-head {
@@ -5778,6 +5992,85 @@ html.theme-anim #themeToggle .icon {
     gap: 8px;
 }
 
+.conditional-overtime .wide-field {
+    grid-column: 1 / -1;
+}
+
+.leave-duration-group {
+    display: grid;
+    gap: 6px;
+}
+
+.leave-duration-group .field-label {
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.leave-period-pills {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.leave-period-btn {
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--foreground);
+    font: 600 12px/1.2 var(--font-body);
+    cursor: pointer;
+    transition: border-color var(--transition-fast) ease, background var(--transition-fast) ease, color var(--transition-fast) ease;
+}
+
+.leave-period-btn:hover {
+    border-color: var(--primary);
+}
+
+.leave-period-btn.active {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, var(--card));
+    color: var(--primary);
+}
+
+.leave-hours-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+}
+
+.leave-hours-row label {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.leave-hours-row input {
+    width: 84px;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
+.leave-hours-hint {
+    color: var(--muted);
+    font-size: 12px;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+    .leave-period-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .ics-options {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -6258,6 +6551,21 @@ html.theme-anim #themeToggle .icon {
         min-width: 40px;
     }
 
+    @media (max-width: 560px) {
+        .topbar {
+            flex-wrap: wrap;
+            row-gap: 8px;
+            padding-bottom: 10px;
+        }
+
+        .topbar-actions {
+            flex: 1 0 100%;
+            width: 100%;
+            margin-left: 0;
+            justify-content: space-between;
+        }
+    }
+
     .calendar-toolbar {
         align-items: stretch;
         flex-direction: column;
@@ -6310,26 +6618,45 @@ html.theme-anim #themeToggle .icon {
         grid-template-columns: 1fr;
     }
 
-    /* 周视图议程行：小屏压缩列距 */
+    /* 周视图议程行：移动端改为双行卡片，主状态与详情不相互截断 */
     .week-row {
-        grid-template-columns: minmax(70px, auto) 34px minmax(56px, auto) minmax(0, 1fr) auto;
-        gap: 8px;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        grid-template-areas: "lunar date status weekday" "detail detail detail detail";
+        gap: 6px 8px;
         min-height: 56px;
         padding: 10px 12px;
         border-radius: 10px;
     }
 
+    .week-row .week-detail {
+        grid-area: detail;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        white-space: normal;
+        font-size: 12px;
+    }
+
+    .week-row .week-note {
+        max-width: 100%;
+        font-size: 14px;
+    }
+
     .week-row .solar {
+        grid-area: date;
         font-size: 18px;
     }
 
     .week-row .week-lunar {
-        font-size: 13px;
+        grid-area: lunar;
+        font-size: 12px;
     }
 
     .week-row .week-dow {
-        font-size: 14px;
+        font-size: 13px;
     }
+
+    .week-row .week-status-cell { grid-area: status; }
+    .week-row .week-dow-cell { grid-area: weekday; }
 
     .calendar-grid.year-mode {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6337,9 +6664,9 @@ html.theme-anim #themeToggle .icon {
         padding: 12px;
     }
 
-    /* 台历：小屏收紧，保留撑架与纸张厚度。 */
+    /* 台历：小屏收紧并避开底部悬浮导航栏 */
     .calendar-grid.day-mode {
-        padding: 30px 14px 44px;
+        padding: 26px 14px 68px;
     }
 
     .day-page {
@@ -6830,8 +7157,8 @@ html.theme-anim #themeToggle .icon {
     }
 
     .day-card .note-marker {
-        top: -1px;
-        right: -1px;
+        top: 2px;
+        right: 2px;
         width: 9px;
         height: 9px;
     }
@@ -7307,18 +7634,18 @@ html.theme-anim #themeToggle .icon {
 
     #viewCalendar .calendar-panel.mode-month .calendar-grid {
         flex: 0 0 auto;
-        grid-auto-rows: 56px;
+        grid-auto-rows: 68px;
         align-content: start;
         gap: 0;
-        min-height: 342px;
+        min-height: 414px;
         padding: 3px 0 5px;
         background: transparent;
     }
 
     #viewCalendar .calendar-panel.mode-month .day-card {
         min-width: 0;
-        min-height: 56px;
-        height: 56px;
+        min-height: 68px;
+        height: 68px;
         gap: 1px;
         justify-content: center;
         padding: 4px 1px 5px;
@@ -7338,9 +7665,9 @@ html.theme-anim #themeToggle .icon {
     #viewCalendar .calendar-panel.mode-month .day-card .solar {
         display: grid;
         place-items: center;
-        width: 27px;
-        height: 27px;
-        flex: 0 0 27px;
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
         border-radius: 50%;
         color: var(--foreground);
         font-size: 17px;
@@ -7352,7 +7679,7 @@ html.theme-anim #themeToggle .icon {
         max-width: calc(100% - 2px);
         min-height: 12px;
         color: var(--muted);
-        font-size: 10px;
+        font-size: 9px;
         font-weight: 600;
         line-height: 12px;
         letter-spacing: -0.02em;
@@ -7390,6 +7717,65 @@ html.theme-anim #themeToggle .icon {
         border-radius: 8px;
         background: color-mix(in srgb, var(--month-status-color) var(--month-status-fill), var(--card));
         clip-path: inset(2px 1px round 8px);
+    }
+
+    #viewCalendar .calendar-panel.mode-month .day-card.leave-am {
+        background: linear-gradient(to bottom, color-mix(in srgb, var(--month-status-color) var(--month-status-fill), var(--card)) 0 50%, transparent 50% 100%);
+    }
+
+    #viewCalendar .calendar-panel.mode-month .day-card.leave-pm {
+        background: linear-gradient(to bottom, transparent 0 50%, color-mix(in srgb, var(--month-status-color) var(--month-status-fill), var(--card)) 50% 100%);
+    }
+
+    #viewCalendar .calendar-panel.mode-month .day-card.leave-hours {
+        background: linear-gradient(to right, color-mix(in srgb, var(--month-status-color) 65%, transparent) 0 4px, color-mix(in srgb, var(--month-status-color) 10%, var(--card)) 4px 100%);
+    }
+
+    #viewCalendar .calendar-panel.mode-month .day-card .day-event-tag {
+        position: absolute;
+        top: 27px;
+        left: 2px;
+        right: 2px;
+        overflow: hidden;
+        padding: 0;
+        background: transparent;
+        font-size: 8px;
+        line-height: 10px;
+        text-overflow: ellipsis;
+    }
+
+    #viewCalendar .calendar-panel.mode-month .day-card .day-solar-wrap {
+        position: absolute;
+        top: 4px;
+        left: 0;
+        right: 0;
+        max-width: none;
+    }
+
+    #viewCalendar .calendar-panel.mode-month .day-card .day-sub-row {
+        position: absolute;
+        bottom: 4px;
+        left: 1px;
+        right: 1px;
+        max-width: none;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    #viewCalendar .calendar-panel.mode-month .day-card .ot-badge {
+        order: -1;
+        padding: 0 3px;
+        font-size: 9px;
+        line-height: 10px;
+    }
+
+    #viewCalendar .calendar-panel.mode-month .day-card .habit-marker {
+        top: 4px;
+        left: 2px;
+        width: 6px;
+        height: 6px;
+        color: transparent;
+        font-size: 0;
     }
 
     #viewCalendar .calendar-panel.mode-month .day-card.is-weekend .solar {
@@ -7448,35 +7834,27 @@ html.theme-anim #themeToggle .icon {
         box-shadow: none;
     }
 
+    #viewCalendar .calendar-panel.mode-month .day-card.has-overtime::after {
+        content: none;
+    }
+
     #viewCalendar .calendar-panel.mode-month .day-card.has-overtime::before {
-        content: "";
-        position: absolute;
-        bottom: 3px;
-        left: 50%;
-        width: 12px;
-        height: 2px;
-        border-radius: 999px;
-        background: var(--st-overtime);
-        transform: translateX(-50%);
+        content: none;
     }
 
     #viewCalendar .calendar-panel.mode-month .day-card .note-marker {
-        top: -1px;
+        top: 2px;
         left: auto;
-        right: -1px;
-        width: 9px;
-        height: 9px;
-        border-radius: 0 9px 0 4px;
+        right: 2px;
+        width: 7px;
+        height: 7px;
+        border-radius: 0 7px 0 3px;
         background: var(--primary);
         clip-path: polygon(0 0, 100% 0, 100% 100%);
     }
 
     #viewCalendar .calendar-panel.mode-month .day-card .note-marker .icon {
         display: none;
-    }
-
-    #viewCalendar .calendar-panel.mode-month .day-card.today .note-marker {
-        background: var(--primary-foreground);
     }
 
     /* 描边必须声明在 .has-overtime / .today / .selected / :focus-visible 的

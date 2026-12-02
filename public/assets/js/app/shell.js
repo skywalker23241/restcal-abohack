@@ -388,6 +388,8 @@ function initSegmentedIndicators() {
     // 跨越紧凑断点时日期格副标题的取值规则会变，需要重绘日历。
     compactMonthQuery.addEventListener("change", () => renderCalendarView());
     window.addEventListener("restcal:languagechange", () => {
+        enhancedSelects.forEach((_view, select) => syncEnhancedSelect(select, true));
+        renderCalendarView();
         renderMonthSummary(calculateStats(currentYear, currentMonth));
         window.RestCalI18n?.apply(els.monthSummary);
         if (els.overviewCustomizeModal.classList.contains("open")) renderOverviewCustomizer();

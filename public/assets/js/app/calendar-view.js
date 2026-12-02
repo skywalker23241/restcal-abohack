@@ -238,11 +238,36 @@ function renderCalendarView() {
 // 都未命中返回 null（月视图回退农历，周视图留空）。节假日只有连休首日
 // 显示假名，后续日子显示节气或“休”——“休”不能进 i18n 词典（会误翻
 // 品牌 logo 等同字文本节点），用 rest 标记走 CSS 伪元素按 :lang 输出。
+function leavePeriodClass(record) {
+    if (!record || !LEAVE_STATUSES.includes(record.status)) return "";
+    if (record.leavePeriod === "am") return "leave-am";
+    if (record.leavePeriod === "pm") return "leave-pm";
+    const days = recordLeaveDuration(record);
+    return days > 0 && days < 1 ? "leave-hours" : "";
+}
+
+function compactMonthLeaveText(record) {
+    if (!record || !LEAVE_STATUSES.includes(record.status)) return STATUS_LABELS[record?.status] || "";
+    if ((calendarMode === "month" && isCompactMonthView() || calendarMode === "week" && isNarrowScreen()) && getLanguage() === "en") {
+        const shortCodes = {annual: "AL", personal: "PL", sick: "SL", comp: "CL"};
+        const code = shortCodes[record.status] || record.status;
+        const days = recordLeaveDuration(record);
+        if (days >= 1) return code;
+        if (record.leavePeriod === "am") return `${code} AM`;
+        if (record.leavePeriod === "pm") return `${code} PM`;
+        if (record.leavePeriod === "hours" && Number(record.leaveHours) > 0) return `${code} ${record.leaveHours}h`;
+        return `${code} ${days}d`;
+    }
+    const label = formatLeaveStatusLabel(record, {short: true});
+    return calendarMode === "month" && isCompactMonthView() && getLanguage() === "zh"
+        ? label.replace(" ", "") : label;
+}
+
 function daySubInfo(date, info, record) {
     if (record?.status) {
         return record.status === "work"
-            ? {text: record.overtime ? `加 ${record.overtime.hours}h` : "✓", kind: record.overtime ? "overtime" : "work"}
-            : {text: STATUS_LABELS[record.status] || record.status, kind: record.status};
+            ? {text: "✓", kind: "work"}
+            : {text: compactMonthLeaveText(record), kind: record.status};
     }
     if (record?.overtime) return {text: `加 ${record.overtime.hours}h`, kind: "overtime"};
     if (info.makeupName) return {text: "班", kind: "makeup"};
@@ -320,6 +345,7 @@ function createDayCard(date, {outside = false, index = 0} = {}) {
         info.isWeekend ? "is-weekend" : "",
         iso === selectedDate ? "selected" : "",
         record?.status ? `status-${record.status}` : "",
+        leavePeriodClass(record),
         record?.overtime ? "has-overtime" : "",
         record?.note ? "has-note" : "",
         habitCheckinCountForDate(iso) ? "habit-done" : "",
@@ -336,9 +362,13 @@ function createDayCard(date, {outside = false, index = 0} = {}) {
     const sub = isCompactMonthView() && record?.status === "work" && !record.overtime
         ? fallbackSub
         : daySubInfo(date, info, record) || fallbackSub;
+    const eventTag = (record?.status || record?.overtime) ? (info.holidayName || getSolarTermText(date)) : "";
+    const otBadgeHtml = record?.status && record?.overtime
+        ? `<span class="ot-badge">+${escapeHtml(String(record.overtime.hours))}h</span>`
+        : "";
     card.innerHTML = `
-  <span class="solar">${date.getDate()}</span>
-  ${daySubHtml(sub)}
+  <span class="day-solar-wrap"><span class="solar">${date.getDate()}</span>${eventTag ? `<span class="day-event-tag">${escapeHtml(eventTag)}</span>` : ""}</span>
+  <span class="day-sub-row">${daySubHtml(sub)}${otBadgeHtml}</span>
   ${record?.note ? `<span class="note-marker" aria-hidden="true"><i class="ph ph-note icon"></i></span>` : ""}
   ${habitCheckinCountForDate(iso) ? `<span class="habit-marker" aria-hidden="true">${habitCheckinCountForDate(iso) > 1 ? habitCheckinCountForDate(iso) : '<i class="ph ph-check icon"></i>'}</span>` : ""}
 `;
@@ -392,20 +422,28 @@ function renderWeek() {
         if (record?.note) row.dataset.note = record.note;
         row.setAttribute("aria-label", dayAriaLabel(date, info, record));
 
-        const detail = [record?.reason, record?.overtime?.reason, record?.overtime ? `加班 ${record.overtime.hours} 小时` : ""].filter(Boolean).join(" · ");
+        const eventDetail = record?.status || record?.overtime
+            ? info.holidayName || getSolarTermText(date)
+            : "";
+        const overtimeDetail = record?.overtime
+            ? `加班 ${record.overtime.hours} 小时 · ${record.overtime.rate}x · ${record.overtime.settlement === "pay" ? "加班费" : "折算调休"}`
+            : "";
+        const detail = [eventDetail, record?.reason, record?.overtime?.reason, overtimeDetail].filter(Boolean).join(" · ");
         const isEmpty = !detail && !record?.note && !record?.status && !record?.overtime && !info.isHoliday && !info.isWeekend && !info.makeupName;
         const detailHtml = [
             detail ? `<span class="week-meta">${escapeHtml(detail)}</span>` : "",
             record?.note ? `<span class="week-note"><span>${escapeHtml(record.note)}</span></span>` : "",
             isEmpty ? `<em>未标记</em>` : ""
         ].filter(Boolean).join("");
+        const weekOtBadge = record?.status && record?.overtime
+            ? `<span class="ot-badge">+${escapeHtml(String(record.overtime.hours))}h</span>`
+            : "";
         row.innerHTML = `
   <span class="week-lunar">${getLunarText(date)}</span>
   <strong class="solar">${date.getDate()}</strong>
-  ${daySubHtml(daySubInfo(date, info, record))}
+  <span class="week-status-cell">${daySubHtml(daySubInfo(date, info, record))}${weekOtBadge}</span>
   <span class="week-detail">${detailHtml}</span>
-  <span class="week-dow">${weekdayName(date)}</span>
-  ${habitCheckinCountForDate(iso) ? `<span class="habit-marker" aria-hidden="true">${habitCheckinCountForDate(iso) > 1 ? habitCheckinCountForDate(iso) : '<i class="ph ph-check icon"></i>'}</span>` : ""}
+  <span class="week-dow-cell">${habitCheckinCountForDate(iso) ? `<span class="habit-marker" aria-hidden="true">${habitCheckinCountForDate(iso) > 1 ? habitCheckinCountForDate(iso) : '<i class="ph ph-check icon"></i>'}</span>` : ""}<span class="week-dow">${weekdayName(date)}</span></span>
 `;
         fragment.appendChild(row);
     }
@@ -547,11 +585,15 @@ function renderDay() {
         .join(" · ");
 
     const statusTags = [];
-    if (record?.status) statusTags.push(tag(STATUS_LABELS[record.status], `${record.status} primary-state`));
-    if (record?.overtime) statusTags.push(tag(`加班 ${record.overtime.hours} 小时`, "overtime"));
+    if (record?.status) statusTags.push(tag(LEAVE_STATUSES.includes(record.status) ? formatLeaveStatusLabel(record) : STATUS_LABELS[record.status], `${record.status} primary-state`));
+    if (record?.overtime) {
+        statusTags.push(tag(`加班 ${record.overtime.hours} 小时`, "overtime"));
+        statusTags.push(tag(`${record.overtime.rate}x · ${record.overtime.settlement === "pay" ? "加班费" : "折算调休"}`, "overtime"));
+    }
     const checkedHabits = checkedHabitsForDate(iso);
     if (checkedHabits.length) statusTags.push(tag(`习惯 · ${checkedHabits.map(habit => habit.name).join("、")}`, "habit"));
     if (info.makeupName) statusTags.push(tag("调休上班", "makeup primary-state"));
+    const dayReason = [record?.reason, record?.overtime?.reason].filter(Boolean).join(" · ");
 
     const emptyText = traditionalFestival ? holidayGreeting(traditionalFestival)
         : info.isHoliday ? holidayGreeting(info.holidayName)
@@ -583,7 +625,7 @@ function renderDay() {
   <div class="page-divider" aria-hidden="true"><img src="assets/icons/icon-192.png" alt=""></div>
   <div class="page-status">
     ${statusTags.length ? `<div class="tags">${statusTags.join("")}</div>` : ""}
-    ${record?.reason ? `<div class="page-reason">${escapeHtml(record.reason)}</div>` : ""}
+    ${dayReason ? `<div class="page-reason">${escapeHtml(dayReason)}</div>` : ""}
     ${record?.note ? `<div class="page-note"><p>${escapeHtml(record.note)}</p></div>` : ""}
     ${!record?.status && !record?.overtime && emptyText ? `<div class="page-empty">${emptyText}</div>` : ""}
   </div>
@@ -684,7 +726,12 @@ function renderYear() {
                     : info.makeupName ? "st-makeup"
                         : info.isWeekend ? "st-weekend" : "";
             const habitClass = habitCheckinCountForDate(toISO(date)) ? " habit-done" : "";
-            cells.push(`<span class="mini-day ${cls}${isSameDate(date, today) ? " today" : ""}${habitClass}">${day}</span>`);
+            const extraClasses = [
+                leavePeriodClass(record),
+                record?.overtime ? "has-overtime" : "",
+                record?.note ? "has-note" : ""
+            ].filter(Boolean).join(" ");
+            cells.push(`<span class="mini-day ${cls}${extraClasses ? ` ${extraClasses}` : ""}${isSameDate(date, today) ? " today" : ""}${habitClass}">${day}</span>`);
         }
         mini.innerHTML = `<span class="mini-month-title">${month}月</span><span class="mini-grid">${cells.join("")}</span>`;
         fragment.appendChild(mini);
@@ -717,7 +764,9 @@ function renderCalendarUnavailable(year) {
 function dayAriaLabel(date, info, record) {
     const iso = toISO(date);
     const labels = [iso, weekdayName(date), getLunarText(date)];
-    if (record?.status) labels.push(STATUS_LABELS[record.status]);
+    const solarTerm = getSolarTermText(date);
+    if (solarTerm) labels.push(solarTerm);
+    if (record?.status) labels.push(LEAVE_STATUSES.includes(record.status) ? formatLeaveStatusLabel(record) : STATUS_LABELS[record.status]);
     else if (info.holidayName) labels.push(info.holidayName);
     else if (info.makeupName) labels.push("调休上班");
     else if (info.isWeekend) labels.push("周末");
@@ -733,6 +782,13 @@ function dayAriaLabel(date, info, record) {
 function renderCalendarFooter() {
     els.calendarFooter.innerHTML = `
 ${heatLegend()}
+${calendarMode === "year" ? `<div class="calendar-year-key">
+  <span><i class="mini-day st-annual leave-am" aria-hidden="true"></i><span>上午</span></span>
+  <span><i class="mini-day st-annual leave-pm" aria-hidden="true"></i><span>下午</span></span>
+  <span><i class="mini-day st-personal leave-hours" aria-hidden="true"></i><span>按小时</span></span>
+  <span><i class="mini-day has-overtime" aria-hidden="true"></i><span>加班</span></span>
+  <span><i class="mini-day has-note" aria-hidden="true"></i><span>备注</span></span>
+</div>` : ""}
 <span class="calendar-tip">点击日期可查看或编辑当天记录</span>
       `;
 }

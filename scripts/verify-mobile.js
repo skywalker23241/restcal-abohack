@@ -22,8 +22,8 @@ const COMPACT_MONTH_RANGES = {
     tabsHeight: [24, 38],            // 日/周/月/年降级为轻量 Tab
     summaryHeight: [36, 48],         // 三卡合并后的单行摘要条
     weekdayHeight: [28, 32],         // 星期表头
-    gridHeight: [342, 400],          // 6 行日期格
-    cellHeight: [52, 58],            // 单个日期格行高
+    gridHeight: [410, 450],          // 6 行日期格，留出节气和独立加班标签
+    cellHeight: [66, 70],            // 单个日期格行高
     calendarShare: [0.6, 1],         // 日历面板占「控件+日历」总高的比例
     bannerHeight: [28, 52],          // 初始设置提示压缩为单行
     bannerDismissWidth: [36, 64]     // 「×」按钮仍需满足触控区
@@ -39,7 +39,7 @@ const COMPACT_MONTH_EXACT = {
     footerDisplay: "none",
     bannerSubtitleDisplay: "none"
 };
-const COMPACT_NOTE_MARKER = [8, 10]; // 紧凑月视图使用 9px 折角
+const COMPACT_NOTE_MARKER = [6, 8];  // 紧凑月视图使用 7px 折角，避开日期圆标
 const WIDE_NOTE_MARKER = [13, 15];   // 宽屏使用 14px 折角
 
 function collectFailures(audit, ranges, exact) {

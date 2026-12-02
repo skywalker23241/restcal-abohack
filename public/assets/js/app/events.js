@@ -433,6 +433,11 @@ function bindEvents() {
         button.addEventListener("click", () => chooseStatus(button.dataset.action));
     });
     els.modalGenerateDoc.addEventListener("click", generateLeaveDocFromModal);
+    els.modalLeavePeriodPills?.addEventListener("click", event => {
+        const button = event.target instanceof Element ? event.target.closest("[data-leave-period]") : null;
+        if (button) chooseLeavePeriod(button.dataset.leavePeriod);
+    });
+    els.modalLeaveHours?.addEventListener("input", updateLeaveHoursHint);
     els.modalHabitList.addEventListener("click", event => {
         const button = event.target.closest("[data-modal-habit-id]");
         if (button) togglePendingHabit(button.dataset.modalHabitId);

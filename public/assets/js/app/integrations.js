@@ -235,6 +235,7 @@ function clearLeaveReceiptPreview() {
     els.leaveReceipt.classList.add("empty");
     els.leaveReceipt.innerHTML = `<div class="receipt-empty">填写左侧信息后点击生成</div>`;
     els.leaveOutput.value = "";
+    els.leaveOutput.hidden = true;
 }
 
 function downloadLeaveReceiptImage() {
@@ -294,6 +295,35 @@ function chooseStatus(status) {
         els.leaveTypeForDoc.value = status;
         if (existingReason) els.leaveReasonDoc.value = existingReason;
     }
+}
+
+function chooseLeavePeriod(period = "full", hoursValue) {
+    const normalized = ["full", "am", "pm", "hours"].includes(period) ? period : "full";
+    pendingLeavePeriod = normalized;
+    els.modalLeavePeriodPills?.querySelectorAll("[data-leave-period]").forEach(button => {
+        const active = button.dataset.leavePeriod === normalized;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+    if (els.modalLeaveHours && hoursValue !== undefined && hoursValue !== null) {
+        els.modalLeaveHours.value = String(hoursValue);
+    }
+    if (els.modalLeaveHoursRow) {
+        els.modalLeaveHoursRow.hidden = normalized !== "hours";
+    }
+    updateLeaveHoursHint();
+}
+
+function updateLeaveHoursHint() {
+    if (!els.modalLeaveHoursHint) return;
+    const hours = Number(els.modalLeaveHours?.value);
+    const dailyHours = Number(state.workSchedule?.dailyWorkHours) > 0 ? Number(state.workSchedule.dailyWorkHours) : 8;
+    if (!Number.isFinite(hours) || hours < 0.5 || hours > 24) {
+        els.modalLeaveHoursHint.textContent = "请输入 0.5–24 小时";
+        return;
+    }
+    const days = Math.min(1, roundLeaveDays(hours / dailyHours));
+    els.modalLeaveHoursHint.textContent = `折合 ${days} 天`;
 }
 
 function updateReasonFieldVisibility(status) {
@@ -411,9 +441,32 @@ function saveModalRecord(options = {}) {
     }
     const overtimeHours = Number(els.modalOvertimeHours?.value);
     const overtimeRate = Number(els.modalOvertimeRate?.value);
+    const overtimeSettlement = els.modalOvertimeSettlement?.value === "pay" ? "pay" : "comp";
+    const isLeaveStatus = hasStatus && LEAVE_STATUSES.includes(pendingStatus);
+    const leavePeriod = isLeaveStatus ? pendingLeavePeriod : "full";
+    const leaveHours = Number(els.modalLeaveHours?.value);
+    if (isLeaveStatus && leavePeriod === "hours" && (!Number.isFinite(leaveHours) || leaveHours < 0.5 || leaveHours > 24)) {
+        els.modalSubtitle.textContent = "请假工时应为 0.5–24 小时";
+        return;
+    }
     if (pendingOvertime && (!Number.isFinite(overtimeHours) || overtimeHours < 0.5 || overtimeHours > 24)) {
         els.modalSubtitle.textContent = "加班工时应为 0.5–24 小时";
         return;
+    }
+    const undoDates = new Set([
+        ...(hasStatus || note ? statusDates : []),
+        ...(pendingOvertime || overtimeTouched ? overtimeDates : []),
+        ...(habitTouched ? [activeDate] : [])
+    ]);
+    const previousRecords = {};
+    undoDates.forEach(iso => {
+        previousRecords[iso] = state.records[iso] ? JSON.parse(JSON.stringify(state.records[iso])) : null;
+    });
+    const previousHabits = {};
+    if (habitTouched) {
+        state.habits.forEach(habit => {
+            previousHabits[habit.id] = state.habitCheckins?.[habit.id]?.[activeDate] || null;
+        });
     }
     const updatedAt = new Date().toISOString();
     if (habitTouched) {
@@ -431,6 +484,20 @@ function saveModalRecord(options = {}) {
             next.status = pendingStatus;
             next.leaveType = LEAVE_STATUSES.includes(pendingStatus) ? STATUS_LABELS[pendingStatus] : "";
             next.reason = reason;
+            const dailyHours = Number(state.workSchedule?.dailyWorkHours) > 0 ? Number(state.workSchedule.dailyWorkHours) : 8;
+            if (isLeaveStatus && (leavePeriod === "am" || leavePeriod === "pm")) {
+                next.leavePeriod = leavePeriod;
+                next.leaveDays = 0.5;
+                delete next.leaveHours;
+            } else if (isLeaveStatus && leavePeriod === "hours") {
+                next.leavePeriod = "hours";
+                next.leaveHours = leaveHours;
+                next.leaveDays = Math.min(1, roundLeaveDays(leaveHours / dailyHours));
+            } else {
+                delete next.leavePeriod;
+                delete next.leaveHours;
+                delete next.leaveDays;
+            }
         }
         state.records[iso] = next;
     });
@@ -442,7 +509,7 @@ function saveModalRecord(options = {}) {
             state.records[iso] = {
                 ...existing,
                 note: existing.note || (iso === activeDate ? note : ""),
-                overtime: {hours: overtimeHours, rate: overtimeRate || 1, reason: overtimeReason, updatedAt},
+                overtime: {hours: overtimeHours, rate: overtimeRate || 1, settlement: overtimeSettlement, reason: overtimeReason, updatedAt},
                 updatedAt
             };
         });
@@ -472,7 +539,24 @@ function saveModalRecord(options = {}) {
             ...(pendingOvertime || overtimeTouched ? overtimeDates : []),
             ...(habitTouched ? [activeDate] : [])
         ]).size;
-        showToast(changedDates > 1 ? `已保存 ${changedDates} 天记录` : "记录已保存");
+        showToast(changedDates > 1 ? `已保存 ${changedDates} 天记录` : "记录已保存", "success", {
+            actionLabel: "撤销",
+            onAction: () => {
+                Object.entries(previousRecords).forEach(([iso, prev]) => {
+                    if (prev) state.records[iso] = prev;
+                    else delete state.records[iso];
+                });
+                if (habitTouched) {
+                    Object.entries(previousHabits).forEach(([habitId, prev]) => {
+                        state.habitCheckins[habitId] ||= {};
+                        if (prev) state.habitCheckins[habitId][activeDate] = prev;
+                        else delete state.habitCheckins[habitId][activeDate];
+                    });
+                }
+                saveState();
+                render();
+            }
+        });
     }
     render();
 }

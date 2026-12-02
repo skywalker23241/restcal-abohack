@@ -32,7 +32,7 @@ const CALENDAR_API = {
     remoteYearJson: year => `https://cdn.jsdelivr.net/npm/chinese-days/dist/years/${year}.json`
 };
 const CSV_REQUIRED_HEADERS = ["日期", "状态", "请假类型", "请假理由", "是否节假日", "是否周末", "备注"];
-const CSV_HEADERS = ["日期", "状态", "请假类型", "请假理由", "加班工时", "调休倍率", "加班事由", "是否节假日", "是否周末", "备注", "更新时间"];
+const CSV_HEADERS = ["日期", "状态", "请假类型", "请假理由", "加班工时", "调休倍率", "加班事由", "是否节假日", "是否周末", "备注", "更新时间", "请假天数", "加班结算"];
 const CSV_USER_DATA_HEADER = "用户设置(JSON)";
 const STATUS_LABELS = {
     work: "出勤",
@@ -123,6 +123,7 @@ let currentMonth = today.getMonth() + 1;
 let activeDate = null;
 let selectedDate = null;
 let pendingStatus = null;
+let pendingLeavePeriod = "full";
 let pendingOvertime = false;
 let overtimeTouched = false;
 let pendingHabitCheckins = new Set();
@@ -371,10 +372,15 @@ const els = {
     modalStartDate: document.getElementById("modalStartDate"),
     modalEndDate: document.getElementById("modalEndDate"),
     modalReasonField: document.getElementById("modalReasonField"),
+    modalLeavePeriodPills: document.getElementById("modalLeavePeriodPills"),
+    modalLeaveHoursRow: document.getElementById("modalLeaveHoursRow"),
+    modalLeaveHours: document.getElementById("modalLeaveHours"),
+    modalLeaveHoursHint: document.getElementById("modalLeaveHoursHint"),
     modalReason: document.getElementById("modalReason"),
     modalOvertimeField: document.getElementById("modalOvertimeField"),
     modalOvertimeHours: document.getElementById("modalOvertimeHours"),
     modalOvertimeRate: document.getElementById("modalOvertimeRate"),
+    modalOvertimeSettlement: document.getElementById("modalOvertimeSettlement"),
     modalOvertimeScope: document.getElementById("modalOvertimeScope"),
     modalOvertimeReason: document.getElementById("modalOvertimeReason"),
     modalNote: document.getElementById("modalNote"),

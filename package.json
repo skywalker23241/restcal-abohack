@@ -19,6 +19,7 @@
         "verify:mobile": "electron scripts/verify-mobile.js",
         "verify:overview": "electron scripts/verify-overview-modules.js",
         "verify:calendar": "electron scripts/verify-calendar-integration.js",
+        "verify:calendar-layout": "electron scripts/verify-calendar-layout.js",
         "verify:themes": "electron scripts/verify-themes.js",
         "verify:ticket-routes": "electron scripts/verify-ticket-routes.js",
         "verify:scrollbars": "electron scripts/verify-scrollbars.js",

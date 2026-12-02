@@ -321,4 +321,7 @@ async function run() {
     console.log("Ticket routes verified: stations, outbound/return links, persistence, backups and mobile layout.");
 }
 app.whenReady().then(run).then(() => app.exit(0)).catch(error => {console.error(error); app.exit(1);});
-app.on("quit", () => fs.rmSync(userData, {recursive: true, force: true}));
+app.on("quit", () => {
+    // Windows may retain Chromium cache handles until the process has exited.
+    try { fs.rmSync(userData, {recursive: true, force: true}); } catch { }
+});

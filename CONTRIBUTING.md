@@ -56,7 +56,7 @@ npm run verify
 - `verify:cache-version`：改动了 `public/` 就必须递增 `public/sw.js` 的 `CACHE_VERSION`。
   缺省对比 `origin/main`，也可以显式指定：`node scripts/verify-cache-version.js <baseRef>`。
 
-需要 Electron 或图形界面的 `verify:mobile`、`verify:overview`、`verify:calendar`、
+需要 Electron 或图形界面的 `verify:mobile`、`verify:overview`、`verify:calendar`、`verify:calendar-layout`、
 `verify:integrations`、`verify:i18n` 不在 CI 里（要先 `npm install`），改动渲染、布局、
 文案或桌面通道时请在本地跑。它们通过 `scripts/lib/dev-server.js` 启动本地服务：默认抓一个**空闲端口**，
 所以可以和已在跑的 `npm run serve` 共存；启动后还会核对应答确实来自当前工作区。

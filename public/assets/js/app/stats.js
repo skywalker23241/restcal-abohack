@@ -349,8 +349,10 @@ function renderRecentRecords() {
         return;
     }
     els.recentRecords.innerHTML = entries.map(([iso, record]) => {
-        const meta = [record.reason, record.overtime?.reason, record.overtime ? `${record.overtime.hours} 小时` : "", record.note].filter(Boolean).join(" · ");
-        const label = record.status ? `${STATUS_LABELS[record.status] || ""}${record.overtime ? " + 加班" : ""}` : (record.overtime ? "加班" : "备注");
+        const meta = [record.reason, record.overtime?.reason, record.overtime ? `${record.overtime.hours} 小时${record.overtime.settlement === "pay" ? " · 加班费" : ""}` : "", record.note].filter(Boolean).join(" · ");
+        const statusText = record.status ? (LEAVE_STATUSES.includes(record.status) ? formatLeaveStatusLabel(record) : (STATUS_LABELS[record.status] || "")) : "";
+        const label = statusText ? `${statusText}${record.overtime ? " + 加班" : ""}` : (record.overtime ? "加班" : "备注");
+
         return `
 <button class="recent-row" type="button" data-record-date="${escapeHtml(iso)}">
   <span class="recent-date">${escapeHtml(iso)}</span>
@@ -402,15 +404,17 @@ function calculateSalarySnapshot(stats, year, month) {
         specialDeductions: cleanNumber(state.salary?.specialDeductions),
         taxMode,
         rates: getSalaryRates(),
+        dailyWorkHours: cleanNumber(state.workSchedule?.dailyWorkHours) || 8,
         priorMonthStats: needsPriorMonths
             ? Array.from({length: month - 1}, (_, index) => calculateStats(year, index + 1))
             : []
     });
 }
 
-function buildSalaryReceipt({stats, salary, deduction, estimatedTax, isCumulative, taxDetails, daily, leaveDeduction, actual}, year, month) {
+function buildSalaryReceipt({stats, salary, deduction, estimatedTax, isCumulative, taxDetails, daily, leaveDeduction, overtimePay, actual}, year, month) {
     const monthText = `${year}-${String(month).padStart(2, "0")}`;
     const deductionItems = [
+        ...(overtimePay > 0 ? [{label: "加班费", value: formatMoney(overtimePay)}] : []),
         {label: "请假扣款", value: formatMoney(leaveDeduction)},
         {label: "五险一金", value: formatMoney(deduction)}
     ];
@@ -505,14 +509,18 @@ function ruleCarriesIntoDate(rule, reference, year) {
 
 function countStatusThrough(status, reference) {
     const end = toISO(reference);
-    return Object.entries(state.records).reduce((sum, [iso, record]) => sum + (iso <= end && record?.status === status ? 1 : 0), 0);
+    const dailyHours = Number(state.workSchedule?.dailyWorkHours) || 8;
+    return Object.entries(state.records).reduce((sum, [iso, record]) => {
+        if (iso > end || record?.status !== status) return sum;
+        return sum + (LEAVE_STATUSES.includes(status) ? recordLeaveDuration(record, dailyHours) : 1);
+    }, 0);
 }
 
 function sumOvertimeThrough(reference) {
     const end = toISO(reference);
     const dailyHours = Number(state.workSchedule?.dailyWorkHours) || 8;
     return Object.entries(state.records).reduce((sum, [iso, record]) => {
-        if (iso > end || !record?.overtime) return sum;
+        if (iso > end || !record?.overtime || record.overtime.settlement === "pay") return sum;
         return sum + ((Number(record.overtime.hours) || 0) / dailyHours) * (Number(record.overtime.rate) || 1);
     }, 0);
 }

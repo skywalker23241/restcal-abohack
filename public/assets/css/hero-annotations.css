@@ -131,10 +131,12 @@ html[lang="en"] .hero-pin::after { font-size:14px; line-height:1.5; }
      gap:6px;
      width:100%;
      overflow-x:auto;
-     padding:2px 3px 5px;
+     padding:2px 20px 5px 3px;
      scrollbar-width:none;
      scroll-snap-type:x proximity;
      overscroll-behavior-inline:contain;
+     -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent);
+     mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent);
  }
  .hero-carousel-controls [role="tablist"]::-webkit-scrollbar { display:none; }
  .hero-carousel-controls [role="tab"] {

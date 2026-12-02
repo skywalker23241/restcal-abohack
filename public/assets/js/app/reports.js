@@ -19,7 +19,10 @@ function calculateStats(year, month) {
         totalLeave: 0,
         overtimeDays: 0,
         overtimeHours: 0,
+        overtimeCompHours: 0,
         overtimeCompEarned: 0,
+        overtimePayHours: 0,
+        overtimePayWeightedHours: 0,
         holidayDays: 0,
         weekendDays: 0,
         attendedMarked: 0,
@@ -43,22 +46,32 @@ function calculateStats(year, month) {
             const rate = Number(record.overtime.rate) || 1;
             const dailyHours = Number(state.workSchedule?.dailyWorkHours) || 8;
             stats.overtimeHours += hours;
-            stats.overtimeCompEarned += (hours / dailyHours) * rate;
+            if (record.overtime.settlement === "pay") {
+                stats.overtimePayHours += hours;
+                stats.overtimePayWeightedHours += hours * rate;
+            } else {
+                stats.overtimeCompHours += hours;
+                stats.overtimeCompEarned += (hours / dailyHours) * rate;
+            }
         }
         if (isConfiguredWorkday(date, info)) {
             stats.expectedWorkdays += 1;
             if (LEAVE_STATUSES.includes(record?.status)) {
-                stats.leaveByStatus[record.status] += 1;
+                const dailyHours = Number(state.workSchedule?.dailyWorkHours) || 8;
+                stats.leaveByStatus[record.status] += recordLeaveDuration(record, dailyHours);
             }
             if (record?.status === "work") stats.attendedMarked += 1;
         }
     });
 
+    LEAVE_STATUSES.forEach(status => {
+        stats.leaveByStatus[status] = roundQuota(stats.leaveByStatus[status]);
+    });
     stats.personalLeave = stats.leaveByStatus.personal;
     stats.sickLeave = stats.leaveByStatus.sick;
     stats.annualLeave = stats.leaveByStatus.annual;
     stats.compLeave = stats.leaveByStatus.comp;
-    stats.totalLeave = LEAVE_STATUSES.reduce((sum, status) => sum + stats.leaveByStatus[status], 0);
+    stats.totalLeave = roundQuota(LEAVE_STATUSES.reduce((sum, status) => sum + stats.leaveByStatus[status], 0));
     stats.actualWorkdays = stats.attendedMarked;
     return stats;
 }
@@ -282,7 +295,7 @@ function heatLegend() {
   ${legendItem("comp", "调休")}
   ${legendItem("holiday", "节假日")}
   ${legendItem("weekend", "周末")}
-  ${legendItem("makeup", "调休")}
+  ${legendItem("makeup", "调休上班")}
 </div>
       `;
 }
@@ -639,6 +652,7 @@ function generateLeaveDoc() {
 
     if (!isValidISODate(start) || !isValidISODate(end) || start > end) {
         els.leaveOutput.value = "请选择有效的开始日期和结束日期。";
+        els.leaveOutput.hidden = false;
         els.leaveReceipt.classList.add("empty");
         els.leaveReceipt.innerHTML = `<div class="receipt-empty">请选择有效的开始日期和结束日期</div>`;
         return;
@@ -649,6 +663,7 @@ function generateLeaveDoc() {
     const body = leaveDocBody(type, start, end, days, reason, applicant, applyDate, recipient, handoff);
 
     els.leaveOutput.value = body;
+    els.leaveOutput.hidden = false;
     renderLeaveReceipt({type, start, end, days, reason, applicant, applyDate, body});
     syncSettingsFromInputs();
     state.settings.applicantName = applicant === "________" ? "" : applicant;
@@ -716,8 +731,8 @@ function defaultLeaveReason(type) {
 
 function countLeaveDays(start, end, type) {
     const dates = rangeDates(start, end);
-    const marked = dates.filter(iso => state.records[iso]?.status === type).length;
-    if (marked > 0) return marked;
+    const markedDays = dates.reduce((sum, iso) => sum + (state.records[iso]?.status === type ? recordLeaveDuration(state.records[iso]) : 0), 0);
+    if (markedDays > 0) return roundQuota(markedDays);
     return dates.filter(iso => getDayInfo(fromISO(iso)).isWorkday).length;
 }
 
@@ -742,6 +757,8 @@ async function exportCsv() {
             info.isWeekend ? "是" : "否",
             record.note || "",
             record.updatedAt || "",
+            LEAVE_STATUSES.includes(record.status) ? recordLeaveDuration(record) : "",
+            record.overtime ? (record.overtime.settlement === "pay" ? "计入加班费" : "折算调休") : "",
             includesUserData ? "" : userDataJson
         ]);
         includesUserData = true;
@@ -813,7 +830,9 @@ function validateImportedRows(rows) {
         const statusText = (row[index["状态"]] || "").trim();
         const overtimeHoursText = index["加班工时"] === undefined ? "" : (row[index["加班工时"]] || "").trim();
         const overtimeRateText = index["调休倍率"] === undefined ? "" : (row[index["调休倍率"]] || "").trim();
+        const overtimeSettlementText = index["加班结算"] === undefined ? "" : (row[index["加班结算"]] || "").trim();
         const overtimeReason = index["加班事由"] === undefined ? "" : (row[index["加班事由"]] || "");
+        const leaveDaysText = index["请假天数"] === undefined ? "" : (row[index["请假天数"]] || "").trim();
         const userDataText = index[CSV_USER_DATA_HEADER] === undefined ? "" : (row[index[CSV_USER_DATA_HEADER]] || "").trim();
         if (userDataText && !userData) {
             try {
@@ -835,9 +854,14 @@ function validateImportedRows(rows) {
         const overtime = overtimeHours ? {
             hours: overtimeHours,
             rate: overtimeRateText ? clampNumber(overtimeRateText, 0.1, 10, 1) : 1,
+            settlement: overtimeSettlementText === "计入加班费" || overtimeSettlementText === "pay" ? "pay" : "comp",
             reason: overtimeReason,
             updatedAt: index["更新时间"] === undefined ? "" : (row[index["更新时间"]] || "")
         } : null;
+        const leaveDays = leaveDaysText ? Number(leaveDaysText) : null;
+        if (leaveDaysText && (!Number.isFinite(leaveDays) || leaveDays <= 0 || leaveDays > 1)) {
+            throw new Error(`第 ${i + 1} 行请假天数应大于 0 且不超过 1 天。`);
+        }
         if (!status) {
             if (statusText || (!note && !overtime)) throw new Error(`第 ${i + 1} 行状态必须是${Object.values(STATUS_LABELS).join("、")}，也可只填写备注或加班。`);
             imported[iso] = {
@@ -853,6 +877,7 @@ function validateImportedRows(rows) {
         imported[iso] = {
             status,
             leaveType: row[index["请假类型"]] || (LEAVE_STATUSES.includes(status) ? STATUS_LABELS[status] : ""),
+            ...(LEAVE_STATUSES.includes(status) && leaveDays && leaveDays < 1 ? {leaveDays: roundLeaveDays(leaveDays)} : {}),
             reason: row[index["请假理由"]] || "",
             note,
             ...(overtime ? {overtime} : {}),
